@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Laporan</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff;min-height:100vh;overflow:hidden}
+.main{padding:12px;overflow:hidden;display:flex;flex-direction:column;height:100vh;max-width:1400px;margin:0 auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.top h2{font-size:20px}.top p{font-size:11px;color:#9fb8c8}
+.grid{display:grid;grid-template-columns:1fr 280px;gap:10px;flex:1;min-height:0}
+.box{background:#12344a;border-radius:12px;padding:12px;display:flex;flex-direction:column;min-height:0}.box h3{font-size:13px;margin-bottom:8px}
+.scroll-area{flex:1;overflow-y:auto;padding-right:4px;min-height:0}.scroll-area::-webkit-scrollbar{width:6px}.scroll-area::-webkit-scrollbar-thumb{background:#ff8a00;border-radius:10px}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:9px;border-radius:8px;outline:none;font-size:13px}
+.btn{padding:6px 12px;border-radius:20px;border:none;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}.green{background:#2ecc71;color:#fff}.orange{background:#ff8a00;color:#fff}.dark{background:#0b1e2e;color:#fff;border:1px solid #24455c}
+.table-wrap{flex:1;overflow:auto;min-height:0;border-radius:8px;border:1px solid #24455c}.table-wrap::-webkit-scrollbar{width:6px;height:6px}.table-wrap::-webkit-scrollbar-thumb{background:#ff8a00;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:860px}
+thead th{position:sticky;top:0;background:#0a2536;padding:10px 8px;text-align:left;font-size:11px;color:#9fb8c8;white-space:nowrap;z-index:2}
+thead th.right, tbody td.right{text-align:right}
+tbody td{padding:9px 8px;border-bottom:1px solid #1e3a4f;vertical-align:top}
+tbody tr:hover{background:#0e2a3d}
+.wo-badge{background:#ff8a00;color:#fff;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.tag-metode{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}.cash{background:#2ecc71;color:#fff}.qris{background:#9b59b6;color:#fff}.transfer{background:#2196f3;color:#fff}.debit{background:#ff8a00;color:#fff}.kredit{background:#9b59b6;color:#fff}.belum{background:#555;color:#fff}
+.tag-asal{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}.reguler{background:#2ecc71;color:#fff}.booking{background:#2196f3;color:#fff}
+.pill{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}.pill-green{background:#2ecc71;color:#fff}.pill-orange{background:#ff8a00;color:#fff}.pill-purple{background:#9b59b6;color:#fff}.pill-blue{background:#2196f3;color:#fff}.pill-grey{background:#555;color:#fff}
+.total-card{background:#0e2a3d;border-radius:10px;padding:12px;margin-bottom:10px}
+.total-card h4{font-size:11px;color:#9fb8c8;margin-bottom:8px;letter-spacing:.5px}
+.total-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:7px 0;border-bottom:1px dashed #24455c}.total-row:last-child{border-bottom:none}.total-row b{font-size:13px}
+.total-big{background:#ff8a00;border-radius:10px;padding:14px;text-align:center;margin-bottom:10px}.total-big small{font-size:11px;color:#ffe0b3}.total-big b{font-size:24px;display:block;margin-top:4px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+@media(max-width:1000px){body{overflow:auto}.main{height:auto;overflow:visible}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div style="display:flex;align-items:center;gap:12px">
+<button onclick="location.href='dashboard.html'" style="background:#ff8a00;color:#fff;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:700;font-size:13px">← 🏠 Dashboard</button>
+<div><h2>📋 Laporan</h2><p>SEMUA transaksi masuk sini beb! Progress, Selesai, Piutang, Lunas beb!</p></div>
+</div>
+<div style="display:flex;gap:6px">
+<button class="btn dark" onclick="exportExcel()">📥 Export Excel / CSV</button>
+<button class="btn dark" onclick="window.print()">🖨️ Print</button>
+</div>
+</div>
+<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+<input id="cari" placeholder="🔍 Cari nama / plat / WO / kode beb... Susana, DK 8673, WO-..." oninput="render()" style="flex:2;min-width:220px">
+<select id="filterStatus" onchange="render()" style="flex:1;min-width:140px"><option value="Semua">Semua Status</option><option value="lunas">✅ Lunas</option><option value="kredit">💰 Piutang / Kredit</option><option value="selesai">✅ Selesai - Belum Bayar</option><option value="progress">🔧 On Progress</option></select>
+<select id="filterAsal" onchange="render()" style="flex:1;min-width:130px"><option value="Semua">Semua Asal</option><option value="Reguler">🚶 Reguler</option><option value="Dari Booking">📅 Dari Booking</option></select>
+<select id="filterBayar" onchange="render()" style="flex:1;min-width:140px"><option value="Semua">Semua Pembayaran</option><option value="Cash">💵 Cash</option><option value="QRIS">📱 QRIS</option><option value="Transfer">🏦 Transfer</option><option value="Debit">💳 Debit</option><option value="Kredit">💰 Kredit / Piutang</option><option value="Belum">⏳ Belum Bayar</option></select>
+<select id="filterTanggal" onchange="render()" style="flex:1;min-width:130px"><option value="Semua">Semua Tanggal</option><option value="Hari Ini">Hari Ini</option><option value="Minggu Ini">Minggu Ini</option><option value="Bulan Ini">Bulan Ini</option></select>
+</div>
+<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+<button class="btn blue" onclick="setTanggal('Semua')">Semua Tanggal</button>
+<button class="btn green" onclick="setTanggal('Hari Ini')">Hari Ini</button>
+<button class="btn orange" onclick="setTanggal('Minggu Ini')">Minggu Ini</button>
+<button class="btn red" onclick="hapusSemua()">🗑️ Hapus Semua Laporan</button>
+</div>
+<div class="grid">
+<div class="box">
+<h3>Daftar Semua Transaksi <span id="jml" style="color:#ff9d00;font-size:12px"></span></h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>No</th><th>No WO</th><th>Tanggal</th><th>Nama / Plat</th><th>Mobil</th><th>Item (Kode + Nama + Qty)</th><th class="right">Total</th><th>Metode</th><th>Asal</th><th>Status</th><th>Aksi</th></tr>
+</thead>
+<tbody id="tbodyLaporan"></tbody>
+</table>
+</div>
+<p style="font-size:11px;color:#8aa8bb;margin-top:8px">💡 Semua transaksi masuk sini beb! Yang belum lunas juga masuk beb, biar ketauan omset nya beb!</p>
+</div>
+<div class="box">
+<h3>💰 Total - Kanan Beb</h3>
+<div class="scroll-area">
+<div class="total-big"><small>TOTAL SEMUA TRANSAKSI <span id="labelPeriode">SEMUA</span></small><b id="totalOmset">Rp 0</b><small id="totalMobilLabel">0 mobil</small></div>
+<div class="total-card">
+<h4>📊 STATUS BEB - INI YANG BARU BEB!</h4>
+<div class="total-row"><span>✅ Sudah Lunas</span><span><b id="totalLunas" style="color:#2ecc71">Rp 0</b><br><small id="countLunas" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span>💰 Piutang / Kredit</span><span><b id="totalPiutang" style="color:#9b59b6">Rp 0</b><br><small id="countPiutang" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span>✅ Selesai - Belum Bayar</span><span><b id="totalBelum" style="color:#ff9d00">Rp 0</b><br><small id="countBelum" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span>🔧 On Progress</span><span><b id="totalProgress" style="color:#2196f3">Rp 0</b><br><small id="countProgress" style="color:#8aa8bb">0 mobil</small></span></div>
+</div>
+<div class="total-card">
+<h4>💳 DIPISAH PER METODE BAYAR BEB</h4>
+<div class="total-row"><span><span class="dot" style="background:#2ecc71"></span>💵 Cash</span><span><b id="totalCash">Rp 0</b><br><small id="countCash" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span><span class="dot" style="background:#9b59b6"></span>📱 QRIS</span><span><b id="totalQris">Rp 0</b><br><small id="countQris" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span><span class="dot" style="background:#2196f3"></span>🏦 Transfer</span><span><b id="totalTransfer">Rp 0</b><br><small id="countTransfer" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span><span class="dot" style="background:#ff8a00"></span>💳 Debit / Kartu</span><span><b id="totalDebit">Rp 0</b><br><small id="countDebit" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span><span class="dot" style="background:#9b59b6"></span>💰 Kredit / Piutang</span><span><b id="totalKredit">Rp 0</b><br><small id="countKredit" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span><span class="dot" style="background:#555"></span>⏳ Belum Bayar</span><span><b id="totalBelumBayarMetode">Rp 0</b><br><small id="countBelumBayarMetode" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span><span class="dot" style="background:#8aa8bb"></span>❓ Lainnya</span><span><b id="totalLain">Rp 0</b><br><small id="countLain" style="color:#8aa8bb">0 mobil</small></span></div>
+</div>
+<div class="total-card">
+<h4>📊 DIPISAH PER ASAL BEB</h4>
+<div class="total-row"><span>🚶 Reguler</span><span><b id="totalReguler">Rp 0</b><br><small id="countReguler" style="color:#8aa8bb">0 mobil</small></span></div>
+<div class="total-row"><span>📅 Dari Booking</span><span><b id="totalBooking">Rp 0</b><br><small id="countBooking" style="color:#8aa8bb">0 mobil</small></span></div>
+</div>
+<div class="total-card">
+<h4>🔧 DIPISAH JASA vs BARANG BEB</h4>
+<div class="total-row"><span>🔧 Jasa (JSA)</span><span><b id="totalJasa">Rp 0</b></span></div>
+<div class="total-row"><span>⚙️ Barang (BRG)</span><span><b id="totalBarang">Rp 0</b></span></div>
+<div class="total-row"><span>📦 Total Barang Keluar</span><span><b id="totalQtyBarang">0 pcs</b></span></div>
+</div>
+<div class="total-card">
+<h4>🧾 RINGKASAN KASIR BEB</h4>
+<p style="font-size:11px;color:#cfe2ef;line-height:1.6" id="ringkasanKasir">-</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+function getTrx(){return JSON.parse(localStorage.getItem('transaksiPanJepun')||'[]');}
+function saveTrx(t){localStorage.setItem('transaksiPanJepun',JSON.stringify(t));}
+function getStatusTrx(t){
+  if(!t) return 'progress';
+  if(t.status=='kredit') return 'kredit';
+  if(t.status=='lunas') return 'lunas';
+  if(t.status=='selesai') return 'selesai';
+  if(t.sudahSelesai) return 'selesai';
+  if(t.statusBayar=='Lunas') return 'lunas';
+  return 'progress';
+}
+function getArsip(){
+  let lama=JSON.parse(localStorage.getItem('arsipTransaksiPanJepun')||'[]');
+  let semuaTrx=getTrx();
+  let map={};
+  semuaTrx.forEach(t=>{
+    let wo=(t.noWO||t.noNota||t.no||'TANPA-WO').toUpperCase();
+    let st=getStatusTrx(t);
+    let items=[];
+    if(Array.isArray(t.items) && t.items.length){
+      items=t.items.map(it=>({kode:it.kode||'', nama:it.nama||it.namaPart||'', qty:Number(it.qty||1), harga:Number(it.harga||it.total||0)/Number(it.qty||1), tipe:((it.kode||'').startsWith('JSA')?'Jasa':'Barang'), total:Number(it.total||0)}));
+    } else {
+      items=[{kode:t.kode||'', nama:t.namaPart||t.service||'', qty:Number(t.qty||1), harga:Number(t.harga||0), tipe:(t.kode||'').startsWith('JSA')?'Jasa':'Barang', total:Number(t.total||0)}];
+    }
+    // === FIX BEB - AWAL TOTAL = 0 BEB! JANGAN LANGSUNG = t.total BEB! NANTI DITAMBAH 2X BEB! ===
+    if(!map[wo]){
+      map[wo]={wo:wo, nama:t.nama||t.customer||'-', plat:t.plat||'-', mobil:t.mobil||'', jenis:t.jenis||t.asal||'Reguler', tanggalBayar:t.tanggalLunas||t.tanggalBayar||t.tanggalTampil||t.tanggal||'', tanggal:t.tanggal||'', waktuBayar:t.jamBayar||t.waktuBayar||'', metodeBayar:t.metodeBayar||t.metode||'', statusBayar: st=='lunas'?'Lunas':(st=='kredit'?'Kredit':(st=='selesai'?'Selesai':'Progress')), status:st, uangBayar:0, kembalian:0, items:[], harga:0, total:0, jatuhTempo:t.jatuhTempo||''};
+    }
+    // Gabung items nya beb, jangan dobel beb!
+    // Kalau format per-WO (t.items ada) beb, items nya langsung ganti, jangan di-push lagi beb!
+    if(Array.isArray(t.items) && t.items.length){
+      if(map[wo].items.length==0) map[wo].items=items;
+    } else {
+      map[wo].items.push(items[0]);
+    }
+    // === FIX BEB - TOTAL CUMA DITAMBAH DISINI AJA BEB, 1X PER BARIS BEB! ===
+    if(Array.isArray(t.items) && t.items.length){
+      // Format per-WO beb, total WO nya cuma 1x beb, jangan ditambah per baris beb!
+      if(map[wo]._sudahHitungPerWO) { /* udah dihitung beb, skip beb! */ }
+      else { map[wo].total=Number(t.total||0); map[wo].harga=Number(t.total||0); map[wo]._sudahHitungPerWO=true; }
+    } else {
+      map[wo].harga+=Number(t.total||0); map[wo].total+=Number(t.total||0);
+    }
+    if(t.metodeBayar) map[wo].metodeBayar=t.metodeBayar;
+    if(t.tanggalBayar||t.tanggalLunas) map[wo].tanggalBayar=t.tanggalBayar||t.tanggalLunas;
+    // Kembalian dijumlah beb, cuma ada di baris terakhir beb, jadi aman beb!
+    map[wo].kembalian+=Number(t.kembalian||0);
+    map[wo].status=st; map[wo].statusBayar= st=='lunas'?'Lunas':(st=='kredit'?'Kredit':(st=='selesai'?'Selesai':'Progress'));
+    map[wo].jatuhTempo=t.jatuhTempo||map[wo].jatuhTempo||'';
+  });
+  // === FIX BEB - UANG = TOTAL + KEMBALIAN BEB! BUKAN BARIS TERAKHIR DOANG BEB! ===
+  Object.values(map).forEach(o=>{
+    delete o._sudahHitungPerWO;
+    if(o.status=='lunas'){
+      // Kalau Cash beb, uang = total + kembalian beb! Kalau QRIS / Transfer / Kartu beb, kembalian 0, jadi uang = total beb!
+      o.uangBayar=Number(o.total||0)+Number(o.kembalian||0);
+    } else if(o.status=='kredit'){
+      o.uangBayar=0;
+    } else {
+      o.uangBayar=0;
+    }
+  });
+  let dariTrx=Object.values(map).map(o=>({...o, harga:'Rp '+Number(o.total||0).toLocaleString('id-ID')}));
+  // === FIX BEB - DATA BARU DARI TRANSAKSI MENANG BEB! JANGAN PAKE ARSIP LAMA YANG UDAH SALAH BEB! ===
+  let woBaru=new Set(dariTrx.map(x=>(x.wo||'').toUpperCase()));
+  let lamaNorm=lama.filter(x=>!woBaru.has((x.wo||'').toUpperCase())).map(x=>({...x, status:x.status||'lunas', statusBayar:x.statusBayar||'Lunas'}));
+  return [...dariTrx, ...lamaNorm];
+}
+function saveArsip(a){localStorage.setItem('arsipTransaksiPanJepun',JSON.stringify(a));}
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+function angka(h){if(typeof h=='number') return h;return Number((String(h||'0')).replace(/[^0-9]/g,'')||0);}
+function setTanggal(v){document.getElementById('filterTanggal').value=v;render();}
+function isHariIni(tglStr){let today=new Date().toLocaleDateString('id-ID');return (tglStr||'').includes(today);}
+function filterByTanggal(data, mode){
+if(mode=='Semua') return data;
+if(mode=='Hari Ini') return data.filter(x=>isHariIni(x.tanggalBayar||x.tanggal||x.tanggalSelesai||''));
+if(mode=='Bulan Ini'){let m=new Date().getMonth()+1;let y=new Date().getFullYear();return data.filter(x=>{let s=x.tanggalBayar||x.tanggal||'';return s.includes('/'+m+'/') || s.includes(m+'/'+y) || s.includes('/'+y);});}
+if(mode=='Minggu Ini'){let now=new Date();let start=new Date(now);start.setDate(now.getDate()-7);return data.filter(x=>{let s=x.tanggalBayar||x.tanggal||'';let p=s.split('/');if(p.length==3){let d=new Date(p[2],p[1]-1,p[0]);return d>=start && d<=now;}return false;});}
+return data;
+}
+function getMetode(m, status){
+  if(status=='kredit') return 'Kredit';
+  if(!m) return 'Belum';
+  let s=String(m).toLowerCase();
+  if(s.includes('qris')) return 'QRIS';
+  if(s.includes('transfer')||s.includes('tf')) return 'Transfer';
+  if(s.includes('debit')||s.includes('kartu')) return 'Debit';
+  if(s.includes('cash')||s.includes('tunai')) return 'Cash';
+  if(s.includes('credit')) return 'Kredit';
+  if(s.includes('lunas')) return 'Cash';
+  return 'Lainnya';
+}
+function getStatusLabel(st){
+  if(st=='lunas') return '<span class="pill pill-green">✅ LUNAS</span>';
+  if(st=='kredit') return '<span class="pill pill-purple">💰 PIUTANG</span>';
+  if(st=='selesai') return '<span class="pill pill-orange">✅ SELESAI</span>';
+  return '<span class="pill pill-blue">🔧 PROGRESS</span>';
+}
+function getTotalItem(items, tipe){return (items||[]).filter(x=>x.tipe==tipe).reduce((a,b)=>a+(Number(b.total||0)||Number(b.harga||0)*Number(b.qty||0)),0);}
+function render(){
+let all=getArsip();
+let cari=(document.getElementById('cari').value||'').toLowerCase();
+let asal=document.getElementById('filterAsal').value;
+let bayar=document.getElementById('filterBayar').value;
+let tglMode=document.getElementById('filterTanggal').value;
+let statusF=document.getElementById('filterStatus').value;
+let data=all;
+if(cari) data=data.filter(x=>((x.wo||'')+' '+x.nama+' '+x.plat+' '+x.mobil+' '+x.service+' '+(x.items||[]).map(i=>i.kode+' '+i.nama).join(' ')).toLowerCase().includes(cari));
+if(statusF!='Semua') data=data.filter(x=>(x.status||'progress')==statusF);
+if(asal!='Semua') data=data.filter(x=>x.jenis==asal || (x.asal||'').includes(asal));
+if(bayar!='Semua') data=data.filter(x=>getMetode(x.metodeBayar, x.status)==bayar);
+data=filterByTanggal(data, tglMode);
+let tbody=document.getElementById('tbodyLaporan');
+document.getElementById('jml').innerText='('+data.length+' mobil)';
+document.getElementById('labelPeriode').innerText=tglMode.toUpperCase();
+document.getElementById('totalMobilLabel').innerText=data.length+' mobil (semua status)';
+if(data.length==0){tbody.innerHTML='<tr><td colspan="11" style="text-align:center;padding:30px;color:#8aa8bb">Belum ada laporan beb.<br>Buat transaksi dulu beb, baru muncul di sini beb!</td></tr>';}
+else{
+tbody.innerHTML=data.map((t,i)=>{
+let realIdx=all.indexOf(t);
+let metode=getMetode(t.metodeBayar, t.status);
+let metodeClass=metode=='Cash'?'cash':metode=='QRIS'?'qris':metode=='Transfer'?'transfer':metode=='Debit'?'debit':metode=='Kredit'?'kredit':'belum';
+let metodeIcon=metode=='Cash'?'💵':metode=='QRIS'?'📱':metode=='Transfer'?'🏦':metode=='Debit'?'💳':metode=='Kredit'?'💰':'⏳';
+let asalClass=(t.jenis=='Dari Booking')?'booking':'reguler';
+let asalLabel=(t.jenis=='Dari Booking')?'📅 BOOKING':'🚶 REGULER';
+let items=t.items||[];
+let itemText=items.length?items.map(p=>'['+p.kode+'] '+p.nama+' x'+p.qty+' ('+rp(p.total||p.harga*p.qty)+')').join('<br>'):(t.service||'-');
+let tglBayar=t.tanggalBayar||t.tanggal||t.tanggalSelesai||'-';
+let waktuBayar=t.waktuBayar||t.waktu||'';
+let ketTambah = t.status=='kredit' ? '<br><small style="color:#c39bd3">Jatuh tempo: '+(t.jatuhTempo||'-')+'</small>' : '';
+return '<tr><td>'+(i+1)+'</td><td><span class="wo-badge">'+(t.wo||'-')+'</span></td><td style="white-space:nowrap">'+tglBayar+'<br><small style="color:#8aa8bb">'+waktuBayar+'</small>'+ketTambah+'</td><td><b>'+t.nama+'</b><br><small style="color:#8aa8bb">'+t.plat+'</small></td><td>'+t.mobil+'</td><td style="font-size:11px;line-height:1.5">'+itemText+'</td><td class="right"><b style="color:#ff9d00;white-space:nowrap">'+t.harga+'</b><br><small style="color:#8aa8bb">Uang: '+(t.uangBayar?rp(t.uangBayar):'-')+'<br>Kembali: '+(t.kembalian?rp(t.kembalian):'Rp 0')+'</small></td><td><span class="tag-metode '+metodeClass+'">'+metodeIcon+' '+metode+'</span></td><td><span class="tag-asal '+asalClass+'">'+asalLabel+'</span></td><td>'+getStatusLabel(t.status||'progress')+'</td><td style="white-space:nowrap"><button class="btn dark" onclick="lihatStruk('+realIdx+')">🧾 Struk</button> <button class="btn red" onclick="hapusLaporan('+realIdx+')">🗑️</button></td></tr>';
+}).join('');
+}
+let totalOmset=data.reduce((s,x)=>s+angka(x.harga),0);
+let totalLunas=data.filter(x=>x.status=='lunas').reduce((s,x)=>s+angka(x.harga),0);
+let totalPiutang=data.filter(x=>x.status=='kredit').reduce((s,x)=>s+angka(x.harga),0);
+let totalBelum=data.filter(x=>x.status=='selesai').reduce((s,x)=>s+angka(x.harga),0);
+let totalProgress=data.filter(x=>x.status=='progress').reduce((s,x)=>s+angka(x.harga),0);
+let countLunas=data.filter(x=>x.status=='lunas').length;
+let countPiutang=data.filter(x=>x.status=='kredit').length;
+let countBelum=data.filter(x=>x.status=='selesai').length;
+let countProgress=data.filter(x=>x.status=='progress').length;
+let totalCash=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Cash').reduce((s,x)=>s+angka(x.harga),0);
+let totalQris=data.filter(x=>getMetode(x.metodeBayar,x.status)=='QRIS').reduce((s,x)=>s+angka(x.harga),0);
+let totalTransfer=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Transfer').reduce((s,x)=>s+angka(x.harga),0);
+let totalDebit=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Debit').reduce((s,x)=>s+angka(x.harga),0);
+let totalKredit=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Kredit').reduce((s,x)=>s+angka(x.harga),0);
+let totalBelumMetode=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Belum').reduce((s,x)=>s+angka(x.harga),0);
+let totalLain=totalOmset-totalCash-totalQris-totalTransfer-totalDebit-totalKredit-totalBelumMetode;
+if(totalLain<0) totalLain=0;
+let countCash=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Cash').length;
+let countQris=data.filter(x=>getMetode(x.metodeBayar,x.status)=='QRIS').length;
+let countTransfer=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Transfer').length;
+let countDebit=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Debit').length;
+let countKredit=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Kredit').length;
+let countBelumMetode=data.filter(x=>getMetode(x.metodeBayar,x.status)=='Belum').length;
+let countLain=data.length-countCash-countQris-countTransfer-countDebit-countKredit-countBelumMetode;
+if(countLain<0) countLain=0;
+let totalReguler=data.filter(x=>x.jenis!='Dari Booking').reduce((s,x)=>s+angka(x.harga),0);
+let totalBooking=data.filter(x=>x.jenis=='Dari Booking').reduce((s,x)=>s+angka(x.harga),0);
+let countReguler=data.filter(x=>x.jenis!='Dari Booking').length;
+let countBooking=data.filter(x=>x.jenis=='Dari Booking').length;
+let totalJasa=data.reduce((s,x)=>s+getTotalItem(x.items||x.parts||[],'Jasa')+getTotalItem(x.services||[],'Jasa'),0);
+let totalBarang=data.reduce((s,x)=>s+getTotalItem(x.items||x.parts||[],'Barang'),0);
+if(totalJasa==0 && totalBarang==0 && data.length){totalBarang=totalOmset;}
+let totalQtyBarang=data.reduce((s,x)=>s+(x.items||x.parts||[]).filter(p=>p.tipe!='Jasa').reduce((a,b)=>a+Number(b.qty||0),0),0);
+document.getElementById('totalOmset').innerText=rp(totalOmset);
+document.getElementById('totalLunas').innerText=rp(totalLunas);
+document.getElementById('totalPiutang').innerText=rp(totalPiutang);
+document.getElementById('totalBelum').innerText=rp(totalBelum);
+document.getElementById('totalProgress').innerText=rp(totalProgress);
+document.getElementById('countLunas').innerText=countLunas+' mobil';
+document.getElementById('countPiutang').innerText=countPiutang+' mobil';
+document.getElementById('countBelum').innerText=countBelum+' mobil';
+document.getElementById('countProgress').innerText=countProgress+' mobil';
+document.getElementById('totalCash').innerText=rp(totalCash);
+document.getElementById('totalQris').innerText=rp(totalQris);
+document.getElementById('totalTransfer').innerText=rp(totalTransfer);
+document.getElementById('totalDebit').innerText=rp(totalDebit);
+document.getElementById('totalKredit').innerText=rp(totalKredit);
+document.getElementById('totalBelumBayarMetode').innerText=rp(totalBelumMetode);
+document.getElementById('totalLain').innerText=rp(totalLain);
+document.getElementById('countCash').innerText=countCash+' mobil';
+document.getElementById('countQris').innerText=countQris+' mobil';
+document.getElementById('countTransfer').innerText=countTransfer+' mobil';
+document.getElementById('countDebit').innerText=countDebit+' mobil';
+document.getElementById('countKredit').innerText=countKredit+' mobil';
+document.getElementById('countBelumBayarMetode').innerText=countBelumMetode+' mobil';
+document.getElementById('countLain').innerText=countLain+' mobil';
+document.getElementById('totalReguler').innerText=rp(totalReguler);
+document.getElementById('totalBooking').innerText=rp(totalBooking);
+document.getElementById('countReguler').innerText=countReguler+' mobil';
+document.getElementById('countBooking').innerText=countBooking+' mobil';
+document.getElementById('totalJasa').innerText=rp(totalJasa);
+document.getElementById('totalBarang').innerText=rp(totalBarang);
+document.getElementById('totalQtyBarang').innerText=totalQtyBarang+' pcs';
+document.getElementById('ringkasanKasir').innerHTML='Total <b>'+data.length+' mobil</b> beb, omset <b>'+rp(totalOmset)+'</b> beb.<br>✅ Lunas: <b>'+rp(totalLunas)+'</b> ('+countLunas+' mobil) beb.<br>💰 Piutang: <b>'+rp(totalPiutang)+'</b> ('+countPiutang+' mobil) beb.<br>✅ Selesai belum bayar: <b>'+rp(totalBelum)+'</b> ('+countBelum+' mobil) beb.<br>🔧 Progress: <b>'+rp(totalProgress)+'</b> ('+countProgress+' mobil) beb.<br><br>Cash di laci beb: <b>'+rp(totalCash)+'</b> ('+countCash+' mobil) beb.<br>QRIS masuk beb: <b>'+rp(totalQris)+'</b> beb.<br>Transfer masuk beb: <b>'+rp(totalTransfer)+'</b> beb.<br><br>Pastikan cash di laci sama dengan <b>'+rp(totalCash)+'</b> beb!';
+}
+function hapusLaporan(i){
+  let all=getArsip();
+  let t=all[i];
+  if(!t) return;
+  if(!confirm('Hapus laporan '+t.nama+' ('+(t.wo||'')+') beb?')) return;
+  let lama=JSON.parse(localStorage.getItem('arsipTransaksiPanJepun')||'[]');
+  saveArsip(lama.filter(x=>x.wo!=t.wo));
+  let trx=getTrx().filter(x=>x.noWO!=t.wo);
+  saveTrx(trx);
+  render();
+}
+function hapusSemua(){
+  if(!confirm('Hapus SEMUA laporan beb?')) return;
+  saveArsip([]);
+  saveTrx([]);
+  render();
+}
+function lihatStruk(i){let t=getArsip()[i];let items=(t.items||[]).map(p=>'['+p.kode+'] '+p.nama+' x'+p.qty+' = '+rp(p.total||p.harga*p.qty)).join('\n');alert('STRUK BEB\n\nPAN JEPUN OSS\nNo WO: '+(t.wo||'-')+'\nNama: '+t.nama+'\nPlat: '+t.plat+'\nMobil: '+t.mobil+'\nStatus: '+(t.status||'-')+'\n\n'+(items||t.service)+'\n\nTOTAL: '+t.harga+'\nMetode: '+t.metodeBayar+'\nTanggal: '+(t.tanggalBayar||t.tanggal));}
+function exportExcel(){let all=getArsip();if(!all.length){alert('Belum ada laporan beb!');return;}let csv='No,No WO,Tanggal,Nama,Plat,Mobil,Item,Total,Metode,Asal,Status\n';all.forEach((t,i)=>{let item=(t.items||[]).map(p=>'['+p.kode+'] '+p.nama+' x'+p.qty).join(' + ')||t.service||'';csv+=(i+1)+','+(t.wo||'')+','+(t.tanggalBayar||t.tanggal||'')+','+t.nama+','+t.plat+','+t.mobil+',"'+item+'",'+t.harga+','+t.metodeBayar+','+t.jenis+','+(t.status||'')+'\n';});let blob=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Laporan_PanJepun.csv';a.click();alert('Laporan di export beb!');}
+render();
+window.addEventListener('storage',()=>{render();});
+</script>
+</body>
+</html>

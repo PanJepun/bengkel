@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking Service - Pan Jepun</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#cce7f3;color:#1F2937;min-height:100vh}
+.main{padding:14px;max-width:1200px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.top-left{display:flex;align-items:center;gap:12px}
+.btn-back{background:#FF7A00;color:#fff;border:none;padding:9px 14px;border-radius:20px;cursor:pointer;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 2px 8px rgba(255,122,0,.3)}
+.btn-back:hover{background:#E86E00}
+.logo{width:42px;height:42px;background:#FF7A00;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.top h1{font-size:20px;line-height:1.1}.top p{font-size:12px;color:#9CA3AF}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.card h3{font-size:15px;margin-bottom:4px}.card p.sub{font-size:12px;color:#9CA3AF;margin-bottom:14px}
+label{display:block;font-size:11px;font-weight:800;color:#6B7280;letter-spacing:.5px;margin:12px 0 6px}
+input,textarea,select{width:100%;background:#FFFBEB;border:1px solid #FDE68A;color:#1F2937;padding:10px 12px;border-radius:10px;outline:none;font-size:13px}
+input:focus,textarea:focus{border-color:#FF7A00;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-simpan{width:100%;background:linear-gradient(180deg,#FF8A00,#FF6A00);color:#fff;border:none;padding:12px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;margin-top:16px}
+.note{font-size:11px;color:#9CA3AF;text-align:center;margin-top:10px;line-height:1.4}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.badge-count{background:#FF7A00;color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.empty{border:1.5px dashed #FDBA74;border-radius:12px;padding:22px;text-align:center;color:#9CA3AF;font-size:13px;background:#FFFBEB}
+.booking-item{background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:12px;margin-bottom:10px}
+.booking-item b{font-size:14px}
+.booking-item p{font-size:12px;color:#6B7280;margin-top:4px}
+.item-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn{padding:7px 12px;border-radius:20px;border:none;font-size:11px;font-weight:800;cursor:pointer}.green{background:#22C55E;color:#fff}.red{background:#EF4444;color:#fff}.dark{background:#fff;color:#374151;border:1px solid #E5E7EB}.orange{background:#FF7A00;color:#fff}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<!-- HEADER BEB - UDAH ADA BACK TO DASHBOARD BEB! -->
+<div class="top">
+<div class="top-left">
+<button class="btn-back" onclick="location.href='dashboard.html'">← 🏠 Dashboard</button>
+<div class="logo">🔍</div>
+<div><h1>Booking Service<br>Pan Jepun</h1><p>Janji service customer • Sawan, Bali</p></div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn dark" onclick="location.href='transaksi.html'">💰 Transaksi</button>
+<button class="btn dark" onclick="location.href='mstrbg.html'">📦 Master Barang</button>
+<button class="btn dark" onclick="location.href='selesai.html'">✅ Kasir / Selesai</button>
+</div>
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>✨ Booking Baru</h3><p class="sub">Isi janji customer disini beb</p>
+<label>NAMA CUSTOMER</label>
+<input id="fNama" placeholder="Cth: Made Wirawan">
+<div class="row2">
+<div><label>PLAT NOMOR</label><input id="fPlat" placeholder="DK 1234 AB" style="text-transform:uppercase"></div>
+<div><label>MOBIL</label><input id="fMobil" placeholder="Avanza"></div>
+</div>
+<label>TANGGAL SERVICE</label>
+<input id="fTanggal" type="date">
+<label>CATATAN / KELUHAN</label>
+<textarea id="fCatatan" rows="3" placeholder="Rem bunyi, oli rembes..."></textarea>
+<button class="btn-simpan" onclick="simpanBooking()">+ Simpan Booking</button>
+<p class="note">Mekanik & No WO nggak usah diisi beb.<br>Nanti otomatis pas Confirm di kanan.</p>
+</div>
+
+<div class="card">
+<div class="list-head"><h3>📅 Daftar Booking</h3><span class="badge-count" id="jmlBooking">0 Booking</span></div>
+<div id="listBooking"></div>
+</div>
+</div>
+</div>
+<script>
+function getBooking(){return JSON.parse(localStorage.getItem('bookingPanJepun')||'[]');}
+function saveBooking(b){localStorage.setItem('bookingPanJepun',JSON.stringify(b));}
+function getTrx(){return JSON.parse(localStorage.getItem('transaksiPanJepun')||'[]');}
+function simpanBooking(){
+let nama=document.getElementById('fNama').value.trim();
+let plat=document.getElementById('fPlat').value.trim().toUpperCase();
+let mobil=document.getElementById('fMobil').value.trim();
+let tanggal=document.getElementById('fTanggal').value;
+let catatan=document.getElementById('fCatatan').value.trim();
+if(!nama){alert('Isi Nama Customer dulu beb!');return;}
+if(!plat){alert('Isi Plat Nomor dulu beb!');return;}
+if(!mobil){alert('Isi Mobil dulu beb!');return;}
+if(!tanggal){alert('Isi Tanggal Service dulu beb!');return;}
+let list=getBooking();
+list.push({id:Date.now(),nama:nama,plat:plat,mobil:mobil,tanggal:tanggal,tanggalTampil:new Date(tanggal+'T00:00:00').toLocaleDateString('id-ID'),catatan:catatan,status:'booking'});
+saveBooking(list);
+document.getElementById('fNama').value='';document.getElementById('fPlat').value='';document.getElementById('fMobil').value='';document.getElementById('fTanggal').value='';document.getElementById('fCatatan').value='';
+renderBooking();
+alert('Booking tersimpan beb! ✅ '+nama+' - '+plat);
+}
+function hapusBooking(id){
+if(!confirm('Hapus booking ini beb?')) return;
+saveBooking(getBooking().filter(x=>x.id!=id));renderBooking();
+}
+function confirmBooking(id){
+let b=getBooking().find(x=>x.id==id);if(!b) return;
+let mekanik=prompt('Mekanik untuk '+b.nama+' - '+b.plat+' beb:', '');
+if(mekanik===null) return;
+if(!confirm('Confirm booking '+b.nama+' - '+b.plat+' beb?\n\nBooking ini akan PINDAH ke Transaksi beb, sebagai "Dari Booking" beb!')) return;
+let trx=getTrx();
+// Bikin No WO otomatis beb
+let maxNo=0;trx.forEach(x=>{let n=parseInt(String(x.noWO||'').replace(/\D/g,''))||0;if(n>maxNo) maxNo=n;});
+let noWO='WO-'+String(maxNo+1).padStart(3,'0');
+trx.push({id:Date.now(),noWO:noWO,tanggal:b.tanggal,tanggalTampil:b.tanggalTampil,nama:b.nama,plat:b.plat,mobil:b.mobil,mekanik:(mekanik||'').trim(),kode:'',namaPart:'',service:'Booking - '+b.catatan,qty:0,harga:0,hpp:0,total:0,jenis:'Dari Booking',catatan:b.catatan,status:'progress',sudahSelesai:false});
+localStorage.setItem('transaksiPanJepun',JSON.stringify(trx));
+saveBooking(getBooking().filter(x=>x.id!=id));renderBooking();
+alert('Udah Confirm beb! ✅ '+b.nama+' pindah ke Transaksi beb, No WO: '+noWO+' beb!');
+if(confirm('Buka Transaksi sekarang beb?')) location.href='transaksi.html';
+}
+function renderBooking(){
+let list=getBooking();
+document.getElementById('jmlBooking').innerText=list.length+' Booking';
+let el=document.getElementById('listBooking');
+if(list.length==0){el.innerHTML='<div class="empty">😊 Belum ada booking beb.<br>Isi di card kiri dulu beb.</div>';return;}
+el.innerHTML=list.map(b=>'<div class="booking-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+b.nama+'</b><span style="font-size:11px;background:#FFEDD5;color:#EA580C;padding:3px 8px;border-radius:20px;font-weight:800;white-space:nowrap">📅 '+b.tanggalTampil+'</span></div><p>🚗 '+b.plat+' • '+b.mobil+'</p>'+(b.catatan?'<p>📝 '+b.catatan+'</p>':'')+'<div class="item-actions"><button class="btn green" onclick="confirmBooking('+b.id+')">✅ Confirm → Transaksi</button><button class="btn red" onclick="hapusBooking('+b.id+')">🗑️ Hapus</button></div></div>').join('');
+}
+document.getElementById('fTanggal').value=new Date().toISOString().slice(0,10);
+renderBooking();
+</script>
+</body>
+</html>

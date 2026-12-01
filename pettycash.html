@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Petty Cash</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff;min-height:100vh;overflow:hidden}
+.main{padding:12px;overflow:hidden;display:flex;flex-direction:column;height:100vh;max-width:1400px;margin:0 auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.top h2{font-size:20px}.top p{font-size:11px;color:#9fb8c8}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:10px;flex:1;min-height:0;overflow:hidden}
+.box{background:#12344a;border-radius:12px;padding:12px;display:flex;flex-direction:column;min-height:0}.box h3{font-size:13px;margin-bottom:8px}
+.scroll-area{flex:1;overflow-y:auto;padding-right:4px;min-height:0}.scroll-area::-webkit-scrollbar{width:6px}.scroll-area::-webkit-scrollbar-thumb{background:#ff8a00;border-radius:10px}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:9px;border-radius:8px;outline:none;font-size:13px}
+.btn{padding:6px 12px;border-radius:20px;border:none;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}.green{background:#2ecc71;color:#fff}.orange{background:#ff8a00;color:#fff}.dark{background:#0b1e2e;color:#fff;border:1px solid #24455c}.purple{background:#9b59b6;color:#fff}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.frow label{flex:0 0 110px;font-size:11px;color:#9fb8c8;white-space:nowrap}
+.frow input,.frow select{flex:1}
+.table-wrap{flex:1;overflow:auto;min-height:0;border-radius:8px;border:1px solid #24455c}.table-wrap::-webkit-scrollbar{width:6px;height:6px}.table-wrap::-webkit-scrollbar-thumb{background:#ff8a00;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:750px}
+thead th{position:sticky;top:0;background:#0a2536;padding:10px 8px;text-align:left;font-size:11px;color:#9fb8c8;white-space:nowrap;z-index:2}
+thead th.right, tbody td.right{text-align:right}
+tbody td{padding:9px 8px;border-bottom:1px solid #1e3a4f;vertical-align:middle;white-space:nowrap}
+tbody td:nth-child(3){white-space:normal;max-width:320px}
+tbody tr:hover{background:#0e2a3d}
+.total-card{background:#0e2a3d;border-radius:10px;padding:12px;margin-bottom:10px}
+.total-card h4{font-size:11px;color:#9fb8c8;margin-bottom:8px;letter-spacing:.5px}
+.total-big{background:#ff8a00;border-radius:10px;padding:14px;text-align:center;margin-bottom:10px}.total-big small{font-size:11px;color:#ffe0b3}.total-big b{font-size:24px;display:block;margin-top:4px}
+.jenis-btn{flex:1;padding:10px;border-radius:10px;border:2px solid #24455c;background:#0b1e2e;color:#fff;cursor:pointer;font-weight:900;font-size:13px}
+.jenis-btn.active-masuk{border-color:#2ecc71;background:#14532d}
+.jenis-btn.active-keluar{border-color:#ff4444;background:#5a1a1a}
+@media(max-width:1000px){body{overflow:auto}.main{height:auto;overflow:visible}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div style="display:flex;align-items:center;gap:12px">
+<button onclick="location.href='dashboard.html'" style="background:#ff8a00;color:#fff;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:700;font-size:13px">← 🏠 Dashboard</button>
+<div><h2>💰 Petty Cash - Kas Kecil</h2><p>Uang kas kecil bengkel beb! Bensin, makan, parkir, dll beb! Jangan campur sama omset beb!</p></div>
+</div>
+<div style="display:flex;gap:6px">
+<button class="btn dark" onclick="location.href='transaksi.html'">💰 Transaksi</button>
+<button class="btn dark" onclick="location.href='laporan.html'">📋 Laporan</button>
+<button class="btn dark" onclick="exportExcel()">📥 Export CSV</button>
+</div>
+</div>
+<div class="grid">
+<div class="box"><h3>📝 Form Petty Cash</h3><div class="scroll-area">
+<div style="display:flex;gap:8px;margin-bottom:10px">
+<button id="btnMasuk" class="jenis-btn active-masuk" onclick="setJenis('Masuk')">💵 KAS MASUK</button>
+<button id="btnKeluar" class="jenis-btn" onclick="setJenis('Keluar')">💸 KAS KELUAR</button>
+</div>
+<div class="frow"><label>Tanggal :</label><input id="fTanggal" type="date"></div>
+<div class="frow"><label>Kategori :</label><select id="fKategori">
+<option value="Saldo Awal">💰 Saldo Awal</option>
+<option value="Top Up Kas">💵 Top Up Kas</option>
+<option value="Penjualan Cash">💰 Penjualan Cash</option>
+<option value="Bensin">⛽ Bensin</option>
+<option value="Makan / Minum">🍜 Makan / Minum</option>
+<option value="Parkir / Tol">🅿️ Parkir / Tol</option>
+<option value="ATK / Fotocopy">📝 ATK / Fotocopy</option>
+<option value="Ongkir / Kurir">🚚 Ongkir / Kurir</option>
+<option value="Kebersihan">🧹 Kebersihan</option>
+<option value="Service / Perbaikan">🔧 Service / Perbaikan</option>
+<option value="Lainnya">📦 Lainnya</option>
+</select></div>
+<div class="frow"><label>Keterangan :</label><input id="fKet" placeholder="Contoh: Bensin motor jemput sparepart beb..."></div>
+<div class="frow"><label>Nominal (Rp) :</label><input id="fNominal" type="number" placeholder="0" oninput="previewSaldo()"></div>
+<div class="frow"><label>Metode :</label><select id="fMetode"><option value="Cash">💵 Cash</option><option value="QRIS">📱 QRIS</option><option value="Transfer">🏦 Transfer</option><option value="Debit">💳 Debit / Kartu</option></select></div>
+<div class="frow"><label>Diinput Oleh :</label><input id="fOleh" placeholder="Nama yang keluarin uang beb..."></div>
+<div style="background:#0e2a3d;border-radius:10px;padding:10px;display:flex;justify-content:space-between;margin-top:4px"><span style="font-size:12px">Saldo sesudah ini beb</span><b id="tPreview" style="color:#ff9d00;font-size:14px">Rp 0</b></div>
+<div style="display:flex;gap:6px;margin-top:10px"><button id="btnSimpan" class="btn green" style="flex:1;padding:11px" onclick="simpan()">✅ Simpan</button><button class="btn dark" style="padding:11px 14px" onclick="resetForm()">↺ Reset</button></div>
+<button id="btnBatalEdit" class="btn red" style="display:none;width:100%;padding:8px;margin-top:6px" onclick="batalEdit()">✕ Batal Edit</button>
+<p id="formStatus" style="font-size:11px;color:#8aa8bb;margin-top:8px;text-align:center">Pilih Kas Masuk / Keluar dulu beb, baru isi nominal beb!</p>
+</div></div>
+<div class="box">
+<h3>Daftar Petty Cash <span id="jml" style="color:#ff9d00;font-size:12px"></span></h3>
+<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+<input id="cari" placeholder="🔍 Cari keterangan / kategori beb..." oninput="render()" style="flex:2;min-width:180px">
+<select id="filterJenis" onchange="render()" style="flex:1;min-width:120px"><option value="Semua">Semua Jenis</option><option value="Masuk">💵 Masuk</option><option value="Keluar">💸 Keluar</option></select>
+<select id="filterKategori" onchange="render()" style="flex:1;min-width:130px"><option value="Semua">Semua Kategori</option><option value="Saldo Awal">💰 Saldo Awal</option><option value="Top Up Kas">💵 Top Up Kas</option><option value="Penjualan Cash">💰 Penjualan Cash</option><option value="Bensin">⛽ Bensin</option><option value="Makan / Minum">🍜 Makan / Minum</option><option value="Parkir / Tol">🅿️ Parkir / Tol</option><option value="ATK / Fotocopy">📝 ATK / Fotocopy</option><option value="Ongkir / Kurir">🚚 Ongkir / Kurir</option><option value="Kebersihan">🧹 Kebersihan</option><option value="Service / Perbaikan">🔧 Service / Perbaikan</option><option value="Lainnya">📦 Lainnya</option></select>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Metode</th><th class="right">Masuk</th><th class="right">Keluar</th><th class="right">Saldo</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
+<div class="total-card" style="margin:0;text-align:center"><h4>💵 TOTAL MASUK</h4><b id="totalMasuk" style="color:#2ecc71;font-size:16px">Rp 0</b></div>
+<div class="total-card" style="margin:0;text-align:center"><h4>💸 TOTAL KELUAR</h4><b id="totalKeluar" style="color:#ff4444;font-size:16px">Rp 0</b></div>
+<div class="total-big" style="margin:0;padding:10px"><small>SISA SALDO BEB</small><b id="totalSaldo" style="font-size:18px">Rp 0</b></div>
+</div>
+<div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+<input id="topUpNominal" type="number" placeholder="Nominal Top Up beb... cth: 500000" value="500000" style="flex:1">
+<button class="btn green" style="padding:10px 16px" onclick="topUpCepat()">💵 + Top Up</button>
+<button class="btn red" style="padding:10px" onclick="hapusSemua()">🗑️ Hapus Semua</button>
+</div>
+<p style="font-size:11px;color:#8aa8bb;margin-top:8px">💡 Saldo = Total Masuk - Total Keluar beb! Dihitung 1x aja beb, nggak dobel beb!</p>
+</div>
+</div>
+</div>
+<script>
+let jenis='Masuk'; let editId=null;
+function getPC(){return JSON.parse(localStorage.getItem('pettyCashPanJepun')||'[]');}
+function savePC(a){localStorage.setItem('pettyCashPanJepun',JSON.stringify(a));}
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+function tglHariIni(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function tglTampil(t){if(!t) return '-';try{return new Date(t+'T00:00:00').toLocaleDateString('id-ID');}catch(e){return t;}}
+function setJenis(j){
+  jenis=j;
+  document.getElementById('btnMasuk').className='jenis-btn'+(j=='Masuk'?' active-masuk':'');
+  document.getElementById('btnKeluar').className='jenis-btn'+(j=='Keluar'?' active-keluar':'');
+  document.getElementById('btnSimpan').innerText = editId ? '✅ Update' : (j=='Masuk' ? '✅ Simpan Kas Masuk' : '✅ Simpan Kas Keluar');
+  if(j=='Keluar' && !editId) document.getElementById('fKategori').value='Bensin';
+  if(j=='Masuk' && !editId) document.getElementById('fKategori').value='Top Up Kas';
+  previewSaldo();
+}
+function hitungSaldo(){
+  let all=getPC();
+  let masuk=all.filter(x=>x.jenis=='Masuk').reduce((a,b)=>a+Number(b.nominal||0),0);
+  let keluar=all.filter(x=>x.jenis=='Keluar').reduce((a,b)=>a+Number(b.nominal||0),0);
+  return {masuk:masuk, keluar:keluar, saldo:masuk-keluar};
+}
+function previewSaldo(){
+  let s=hitungSaldo().saldo;
+  let nom=Number(document.getElementById('fNominal').value||0);
+  if(editId){
+    let lama=getPC().find(x=>x.id==editId);
+    if(lama){
+      if(lama.jenis=='Masuk') s-=Number(lama.nominal||0);
+      else s+=Number(lama.nominal||0);
+    }
+  }
+  let hasil = jenis=='Masuk' ? s+nom : s-nom;
+  document.getElementById('tPreview').innerText=rp(hasil);
+  document.getElementById('tPreview').style.color = hasil<0 ? '#ff4444' : '#ff9d00';
+}
+function resetForm(){
+  editId=null;
+  document.getElementById('fTanggal').value=tglHariIni();
+  document.getElementById('fKet').value='';
+  document.getElementById('fNominal').value='';
+  document.getElementById('fOleh').value='';
+  document.getElementById('fMetode').value='Cash';
+  document.getElementById('btnBatalEdit').style.display='none';
+  document.getElementById('formStatus').innerText='Form kosong beb! Isi lagi beb!';
+  setJenis('Masuk');
+  previewSaldo();
+}
+function batalEdit(){resetForm();}
+function simpan(){
+  let tanggal=document.getElementById('fTanggal').value;
+  let kategori=document.getElementById('fKategori').value;
+  let ket=document.getElementById('fKet').value.trim();
+  let nominal=Number(document.getElementById('fNominal').value||0);
+  let metode=document.getElementById('fMetode').value;
+  let oleh=document.getElementById('fOleh').value.trim();
+  if(!tanggal){alert('Isi Tanggal dulu beb!');return;}
+  if(!ket){alert('Isi Keterangan dulu beb! Buat apa uang nya beb!');return;}
+  if(nominal<=0){alert('Nominal harus lebih dari 0 beb!');return;}
+  if(jenis=='Keluar'){
+    let saldo=hitungSaldo().saldo;
+    if(editId){
+      let lama=getPC().find(x=>x.id==editId);
+      if(lama && lama.jenis=='Masuk') saldo-=Number(lama.nominal||0);
+      if(lama && lama.jenis=='Keluar') saldo+=Number(lama.nominal||0);
+    }
+    if(nominal>saldo){
+      if(!confirm('⚠️ SALDO KURANG BEB!\n\nSaldo sekarang: '+rp(saldo)+'\nMau keluar: '+rp(nominal)+'\n\nTetep lanjut beb? Saldo jadi minus beb!')) return;
+    }
+  }
+  let all=getPC();
+  if(editId){
+    let idx=all.findIndex(x=>x.id==editId);
+    if(idx>=0) all[idx]={id:editId, tanggal:tanggal, jenis:jenis, kategori:kategori, keterangan:ket, nominal:nominal, metode:metode, oleh:oleh||'-'};
+  }else{
+    all.push({id:Date.now(), tanggal:tanggal, jenis:jenis, kategori:kategori, keterangan:ket, nominal:nominal, metode:metode, oleh:oleh||'-'});
+  }
+  all.sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));
+  savePC(all);
+  resetForm(); render();
+  alert('✅ Petty Cash '+jenis+' '+rp(nominal)+' tersimpan beb!');
+}
+function edit(id){
+  let t=getPC().find(x=>x.id==id); if(!t) return;
+  editId=id; setJenis(t.jenis);
+  document.getElementById('fTanggal').value=t.tanggal;
+  document.getElementById('fKategori').value=t.kategori;
+  document.getElementById('fKet').value=t.keterangan;
+  document.getElementById('fNominal').value=t.nominal;
+  document.getElementById('fMetode').value=t.metode||'Cash';
+  document.getElementById('fOleh').value=t.oleh||'';
+  document.getElementById('btnSimpan').innerText='✅ Update';
+  document.getElementById('btnBatalEdit').style.display='block';
+  document.getElementById('formStatus').innerText='✏️ Lagi edit beb!';
+  previewSaldo();
+}
+function hapus(id){
+  let t=getPC().find(x=>x.id==id); if(!t) return;
+  if(!confirm('Hapus '+t.jenis+' '+t.keterangan+' '+rp(t.nominal)+' beb?')) return;
+  savePC(getPC().filter(x=>x.id!=id));
+  if(editId==id) resetForm(); else render();
+}
+function hapusSemua(){if(!confirm('Hapus SEMUA petty cash beb? Saldo jadi 0 beb!')) return; savePC([]); resetForm(); render();}
+function topUpCepat(){
+  let nominal = Number(document.getElementById('topUpNominal').value || 0);
+  if(nominal <= 0){
+    let input = prompt('Top Up berapa beb? Contoh: 500000 beb', '500000');
+    if(!input) return;
+    nominal = Number(String(input).replace(/[^0-9]/g,'') || 0);
+  }
+  if(nominal <= 0){ alert('Nominal Top Up harus lebih dari 0 beb!'); return; }
+  if(!confirm('Top Up Kas ' + rp(nominal) + ' beb?')) return;
+  let all = getPC();
+  all.push({id:Date.now(), tanggal:tglHariIni(), jenis:'Masuk', kategori:'Top Up Kas', keterangan:'Top Up Kas beb', nominal:nominal, metode:'Cash', oleh:'-'});
+  all.sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));
+  savePC(all); render();
+  document.getElementById('topUpNominal').value = 500000;
+  alert('✅ Top Up ' + rp(nominal) + ' masuk beb!');
+}
+function exportExcel(){
+  let all=getPC(); if(!all.length){alert('Belum ada petty cash beb!');return;}
+  let csv='Tanggal,Jenis,Kategori,Keterangan,Metode,Oleh,Masuk,Keluar,Saldo\n';
+  let saldo=0;
+  all.forEach(t=>{
+    if(t.jenis=='Masuk') saldo+=Number(t.nominal||0); else saldo-=Number(t.nominal||0);
+    csv+=t.tanggal+','+t.jenis+','+t.kategori+',"'+t.keterangan+'",'+t.metode+','+t.oleh+','+(t.jenis=='Masuk'?t.nominal:0)+','+(t.jenis=='Keluar'?t.nominal:0)+','+saldo+'\n';
+  });
+  let blob=new Blob([csv],{type:'text/csv'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='PettyCash_PanJepun.csv'; a.click();
+  alert('Petty Cash di export beb!');
+}
+function render(){
+  let all=getPC();
+  let cari=(document.getElementById('cari').value||'').toLowerCase();
+  let fJenis=document.getElementById('filterJenis').value;
+  let fKat=document.getElementById('filterKategori').value;
+  let data=[...all];
+  if(cari) data=data.filter(x=>((x.keterangan||'')+' '+(x.kategori||'')+' '+(x.oleh||'')).toLowerCase().includes(cari));
+  if(fJenis!='Semua') data=data.filter(x=>x.jenis==fJenis);
+  if(fKat!='Semua') data=data.filter(x=>x.kategori==fKat);
+  let s=hitungSaldo();
+  document.getElementById('totalMasuk').innerText=rp(s.masuk);
+  document.getElementById('totalKeluar').innerText=rp(s.keluar);
+  document.getElementById('totalSaldo').innerText=rp(s.saldo);
+  document.getElementById('jml').innerText='('+data.length+' transaksi)';
+  let tbody=document.getElementById('tbody');
+  if(data.length==0){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:30px;color:#8aa8bb">Belum ada petty cash beb!<br>Isi Saldo Awal dulu beb!</td></tr>';return;}
+  let saldoJalan=0;
+  let saldoMap={};
+  [...all].sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal))).forEach(t=>{
+    if(t.jenis=='Masuk') saldoJalan+=Number(t.nominal||0); else saldoJalan-=Number(t.nominal||0);
+    saldoMap[t.id]=saldoJalan;
+  });
+  // RAPI 1 BARIS BEB - NGGAK ADA KATA MASUK, NGGAK ADA <br> BEB!
+  tbody.innerHTML=data.map(t=>{
+    let masuk=t.jenis=='Masuk'?rp(t.nominal):'-';
+    let keluar=t.jenis=='Keluar'?rp(t.nominal):'-';
+    return '<tr><td>'+tglTampil(t.tanggal)+'</td><td><b>'+t.kategori+'</b></td><td>'+t.keterangan+(t.oleh && t.oleh!='-' ? ' <span style="color:#8aa8bb">- '+t.oleh+'</span>' : '')+'</td><td>'+(t.metode||'Cash')+'</td><td class="right" style="color:#2ecc71"><b>'+masuk+'</b></td><td class="right" style="color:#ff4444"><b>'+keluar+'</b></td><td class="right"><b style="color:#ff9d00">'+rp(saldoMap[t.id]||0)+'</b></td><td><button class="btn blue" onclick="edit('+t.id+')">✏️</button> <button class="btn red" onclick="hapus('+t.id+')">🗑️</button></td></tr>';
+  }).join('');
+}
+resetForm(); render();
+window.addEventListener('storage',()=>{render();});
+</script>
+</body>
+</html>

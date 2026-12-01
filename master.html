@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Master</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff}.main{padding:12px;max-width:1000px;margin:0 auto}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#12344a;border-radius:14px;padding:16px;cursor:pointer;border:1px solid #24455c}.card:hover{border-color:#ff8a00}
+.card h3{font-size:16px}.card p{font-size:12px;color:#9fb8c8;margin:6px 0 10px}.card b{font-size:20px;color:#ff9d00}
+.btn{padding:8px 14px;border-radius:20px;border:none;font-weight:700;cursor:pointer;color:#fff;background:#ff8a00}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top"><button class="btn" onclick="location.href='dashboard.html'">← 🏠 Dashboard</button><div><h2>📦 MASTER</h2><p style="font-size:12px;color:#9fb8c8">Semua master di sini beb, biar menu dashboard nggak panjang beb!</p></div></div>
+<div class="grid">
+<div class="card" onclick="location.href='mstrbg.html'"><h3>📦 Master Barang</h3><p>Kode, nama, harga, stok barang + jasa beb!</p><b id="nBarang">0 Barang</b></div>
+<div class="card" onclick="location.href='supplier.html'"><h3>🏭 Supplier</h3><p>Toko / supplier tempat beli barang beb!</p><b id="nSup">0 Supplier</b></div>
+<div class="card" onclick="location.href='customer.html'"><h3>👤 Customer</h3><p>Data pelanggan, plat, mobil, HP beb!</p><b id="nCus">0 Customer</b></div>
+</div>
+</div>
+<script>
+function get(k){return JSON.parse(localStorage.getItem(k)||'[]');}
+document.getElementById('nBarang').innerText=get('masterBarangPanJepun').length+' Barang';
+document.getElementById('nSup').innerText=get('supplierPanJepun').length+' Supplier';
+document.getElementById('nCus').innerText=get('customerPanJepun').length+' Customer';
+</script>
+</body>
+</html>

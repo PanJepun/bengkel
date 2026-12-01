@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Piutang Customer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff}
+.main{padding:10px;max-width:1400px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}.top h2{font-size:18px}.top p{font-size:11px;color:#9fb8c8}
+.btn{padding:6px 12px;border-radius:20px;border:none;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}.green{background:#2ecc71;color:#fff}.orange{background:#ff8a00;color:#fff}.dark{background:#12344a;color:#fff;border:1px solid #24455c}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:8px 10px;border-radius:8px;outline:none;font-size:12px}
+label{font-size:11px;color:#9fb8c8;display:block;margin:6px 0 3px}
+.box{background:#12344a;border-radius:12px;padding:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#0e2a3d;border:1px solid #24455c;border-radius:10px;padding:10px}.card small{font-size:10px;color:#9fb8c8}.card b{font-size:16px;display:block;margin-top:2px}
+.table-wrap{overflow:auto;border-radius:8px;border:1px solid #24455c;max-height:520px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:1000px}
+thead th{position:sticky;top:0;background:#0a2536;padding:8px;text-align:left;font-size:11px;color:#9fb8c8;white-space:nowrap}tbody td{padding:8px;border-bottom:1px solid #1e3a4f}tbody tr:hover{background:#1a4a6b}
+.pill{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}.pill-red{background:#ff4444;color:#fff}.pill-green{background:#2ecc71;color:#fff}.pill-orange{background:#ff8a00;color:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:99;padding:10px}.modal.open{display:flex}.modal-in{background:#12344a;border-radius:12px;padding:14px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+@media(max-width:900px){.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div style="display:flex;align-items:center;gap:12px"><button onclick="location.href='dashboard.html'" style="background:#ff8a00;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;font-size:12px">← 🏠 Dashboard</button><div><h2>💰 Piutang - Dari Customer</h2><p>Piutang dari Transaksi belum lunas beb! Customer ngutang dulu beb!</p></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn dark" onclick="location.href='transaksi.html'">💰 Transaksi</button><button class="btn dark" onclick="location.href='selesai.html'">✅ Selesai</button><button class="btn dark" onclick="location.href='hutang.html'">💳 Hutang</button><button class="btn orange" onclick="bukaTambah()">+ Tambah Piutang</button></div>
+</div>
+
+<div class="grid4">
+<div class="card"><small>💰 TOTAL PIUTANG</small><b id="cTotal" style="color:#2ecc71">Rp 0</b><small id="cTotalSub">0 piutang beb!</small></div>
+<div class="card"><small>✅ SUDAH DIBAYAR CUSTOMER</small><b id="cBayar" style="color:#2ecc71">Rp 0</b><small>Total yang udah dibayar beb!</small></div>
+<div class="card"><small>⏳ SISA BELUM LUNAS</small><b id="cSisa" style="color:#ff9d00">Rp 0</b><small id="cSisaSub">0 belum lunas beb!</small></div>
+<div class="card"><small>⚠️ JATUH TEMPO</small><b id="cJatuh" style="color:#ff4444">0</b><small>Udah lewat tanggal beb!</small></div>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+<input id="cari" placeholder="🔍 Cari no WO / customer / plat beb..." oninput="render()" style="flex:2;min-width:220px">
+<select id="filterStatus" onchange="render()" style="flex:1;min-width:150px"><option value="">-- Semua Status --</option><option value="belum">⏳ Belum Lunas</option><option value="lunas">✅ Lunas</option><option value="jatuh">⚠️ Jatuh Tempo</option></select>
+<button class="btn dark" onclick="syncDariTransaksi(true)">🔄 Sync dari Transaksi</button>
+</div>
+
+<div class="box">
+<h3 style="margin-bottom:6px">Daftar Piutang <span id="jml" style="color:#2ecc71;font-size:12px"></span></h3>
+<div class="table-wrap"><table><thead><tr><th>No WO</th><th>Customer</th><th>Plat</th><th>Tanggal</th><th>Jatuh Tempo</th><th style="text-align:right">Total</th><th style="text-align:right">Dibayar</th><th style="text-align:right">Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p style="font-size:11px;color:#9fb8c8;margin-top:8px">💡 Piutang auto masuk dari <b>SELESAI yang dibayar CREDIT</b> beb! + dari Transaksi yang masih Progress beb! Kalau udah Lunas beb, nggak masuk sini beb!</p>
+</div>
+<p style="text-align:center;color:#6b8a9e;font-size:11px;margin-top:8px">PAN JEPUN OSS • Sawan, Bali • Suksma beb! 🙏</p>
+</div>
+
+<div class="modal" id="modal"><div class="modal-in">
+<h3 id="modalJudul">+ Tambah Piutang</h3>
+<div id="formTambah">
+<label>No WO / No Nota</label><input id="fNo" placeholder="WO-001">
+<label>Customer</label><input id="fCustomer" placeholder="Nama Customer">
+<label>Plat Nomor</label><input id="fPlat" placeholder="DK 1234 AB">
+<label>Tanggal Piutang</label><input id="fTanggal" type="date">
+<label>Jatuh Tempo</label><input id="fJatuh" type="date">
+<label>Total Piutang (Rp)</label><input id="fTotal" type="number" placeholder="0">
+<label>Sudah Dibayar (Rp) - boleh 0 beb!</label><input id="fBayar" type="number" placeholder="0" value="0">
+<label>Keterangan</label><input id="fKet" placeholder="Contoh: Service AC belum lunas">
+</div>
+<div id="formBayar" style="display:none">
+<label>Bayar Berapa Beb? (Rp)</label><input id="bNominal" type="number" placeholder="0">
+<p id="bInfo" style="font-size:11px;color:#9fb8c8;margin-top:6px"></p>
+<label>Tanggal Bayar</label><input id="bTanggal" type="date">
+</div>
+<div style="display:flex;gap:6px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap">
+<button class="btn dark" onclick="tutupModal()">Batal</button>
+<button class="btn green" id="btnSimpan" onclick="simpan()">💾 Simpan</button>
+</div>
+</div></div>
+
+<script>
+function getPiutang(){return JSON.parse(localStorage.getItem('piutangPanJepun')||'[]');}
+function setPiutang(a){localStorage.setItem('piutangPanJepun',JSON.stringify(a));}
+function getTrx(){return JSON.parse(localStorage.getItem('transaksiPanJepun')||'[]');}
+function setTrx(a){localStorage.setItem('transaksiPanJepun',JSON.stringify(a));}
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+let mode='tambah'; let bayarId=null;
+function todayStr(){return new Date().toISOString().slice(0,10);}
+
+function syncDariTransaksi(showAlert){
+  let piutang=getPiutang(); let trx=getTrx(); let baru=0;
+  trx.forEach(t=>{
+    let no = t.noWO||t.noNota||t.no||'WO-'+t.id;
+    if(piutang.find(p=>p.noWO==no || p.refNo==no)) return;
+    let isKredit = (t.status=='kredit' || t.metodeBayar=='CREDIT');
+    let isProgressBelum = (t.status!='lunas' && t.status!='kredit' && !t.sudahSelesai);
+    if(!isKredit && !isProgressBelum) return;
+    let total=Number(t.total||0); let bayar=Number(t.dibayar||t.bayar||t.dp||0);
+    if(total<=0) return;
+    let tanggalPiutang = isKredit ? (t.tanggalKredit||t.tanggal||todayStr()) : (t.tanggal||todayStr());
+    let jatuhTempo = isKredit ? (t.jatuhTempo||todayStr()) : (t.jatuhTempo||t.tanggal||todayStr());
+    // DIBUANG: tulisan "CREDIT dari Selesai" beb! Di piutang ya pasti credit beb!
+    // Cuma simpen catatan asli customer nya aja beb, kalau ada beb!
+    piutang.push({id:Date.now()+Math.floor(Math.random()*1000), noWO:no, refNo:no, customer:t.nama||t.customer||'-', nama:t.nama||t.customer||'-', plat:t.plat||'-', tanggal:tanggalPiutang, jatuhTempo:jatuhTempo, total:total, dibayar:bayar, sisa:total-bayar, status:(total-bayar<=0?'lunas':'belum'), sumber: isKredit ? 'kredit' : 'transaksi', keterangan: isKredit ? (t.catatanBayar||'') : (t.service||t.namaPart||'Dari Transaksi belum lunas beb!')});
+    baru++;
+  });
+  setPiutang(piutang);
+  if(showAlert){
+    render();
+    if(baru>0) alert('Ke-sync '+baru+' piutang baru dari Transaksi beb! ✅');
+    else alert('Udah sinkron beb! Nggak ada piutang baru beb!');
+  }
+  return baru;
+}
+function render(){
+  let data=getPiutang().slice().sort((a,b)=>String(b.tanggal||'').localeCompare(String(a.tanggal||'')));
+  let cari=(document.getElementById('cari').value||'').toLowerCase();
+  let f=document.getElementById('filterStatus').value;
+  let today=todayStr();
+  if(f=='belum') data=data.filter(x=>x.status!='lunas');
+  if(f=='lunas') data=data.filter(x=>x.status=='lunas');
+  if(f=='jatuh') data=data.filter(x=>x.status!='lunas' && x.jatuhTempo && x.jatuhTempo<=today);
+  if(cari) data=data.filter(x=>((x.noWO||'')+' '+(x.customer||'')+' '+(x.plat||'')+' '+(x.keterangan||'')).toLowerCase().includes(cari));
+  let all=getPiutang();
+  let total=all.reduce((a,b)=>a+Number(b.total||0),0);
+  let bayar=all.reduce((a,b)=>a+Number(b.dibayar||0),0);
+  let belum=all.filter(x=>x.status!='lunas');
+  let jatuh=belum.filter(x=>x.jatuhTempo && x.jatuhTempo<=today);
+  document.getElementById('cTotal').innerText=rp(total);
+  document.getElementById('cTotalSub').innerText=all.length+' piutang beb!';
+  document.getElementById('cBayar').innerText=rp(bayar);
+  document.getElementById('cSisa').innerText=rp(belum.reduce((a,b)=>a+Number(b.sisa||0),0));
+  document.getElementById('cSisaSub').innerText=belum.length+' belum lunas beb!';
+  document.getElementById('cJatuh').innerText=jatuh.length;
+  document.getElementById('jml').innerText='('+data.length+' piutang)';
+  let tb=document.getElementById('tbody');
+  if(data.length==0){tb.innerHTML='<tr><td colspan="10" style="text-align:center;padding:30px;color:#8aa8bb">Belum ada piutang beb!<br>Klik + Tambah Piutang / Sync dari Transaksi beb!</td></tr>';return;}
+  tb.innerHTML=data.map(p=>{
+    let isJatuh = p.status!='lunas' && p.jatuhTempo && p.jatuhTempo<=today;
+    let st = p.status=='lunas' ? '<span class="pill pill-green">✅ LUNAS</span>' : (isJatuh ? '<span class="pill pill-red">⚠️ JATUH TEMPO</span>' : '<span class="pill pill-orange">⏳ BELUM LUNAS</span>');
+    // DIBUANG: pill CREDIT beb! Udah di file piutang, ya pasti credit beb!
+    let ket = (p.keterangan||'').replace('💳 CREDIT dari Selesai beb!','').trim();
+    return '<tr><td><b style="color:#ff9d00">'+(p.noWO||'-')+'</b>'+(ket?'<br><span style="color:#9fb8c8;font-size:10px">'+ket+'</span>':'')+'</td><td><b>'+(p.customer||'-')+'</b></td><td><b>'+(p.plat||'-')+'</b></td><td style="white-space:nowrap">'+(p.tanggal||'-')+'</td><td style="white-space:nowrap;'+(isJatuh?'color:#ff4444;font-weight:800':'')+'">'+(p.jatuhTempo||'-')+'</td><td style="text-align:right"><b>'+rp(p.total)+'</b></td><td style="text-align:right;color:#2ecc71">'+rp(p.dibayar)+'</td><td style="text-align:right;color:#ff4444;font-weight:800">'+rp(p.sisa)+'</td><td>'+st+'</td><td style="white-space:nowrap"><button class="btn green" style="padding:4px 8px" onclick="bukaBayar('+p.id+')">💰 Bayar</button> <button class="btn blue" style="padding:4px 8px" onclick="lunasin('+p.id+')">✅ Lunas</button> <button class="btn red" style="padding:4px 8px" onclick="hapus('+p.id+')">🗑️</button></td></tr>';
+  }).join('');
+}
+function bukaTambah(){mode='tambah';document.getElementById('modalJudul').innerText='+ Tambah Piutang';document.getElementById('formTambah').style.display='block';document.getElementById('formBayar').style.display='none';document.getElementById('btnSimpan').innerText='💾 Simpan';document.getElementById('fTanggal').value=todayStr();document.getElementById('fJatuh').value=todayStr();document.getElementById('fNo').value='';document.getElementById('fCustomer').value='';document.getElementById('fPlat').value='';document.getElementById('fTotal').value='';document.getElementById('fBayar').value=0;document.getElementById('fKet').value='';document.getElementById('modal').classList.add('open');}
+function bukaBayar(id){mode='bayar';bayarId=id;let p=getPiutang().find(x=>x.id==id);if(!p) return;document.getElementById('modalJudul').innerText='💰 Bayar Piutang - '+(p.noWO||'');document.getElementById('formTambah').style.display='none';document.getElementById('formBayar').style.display='block';document.getElementById('btnSimpan').innerText='💰 Simpan Pembayaran';document.getElementById('bNominal').value='';document.getElementById('bTanggal').value=todayStr();document.getElementById('bInfo').innerText='Sisa piutang: '+rp(p.sisa)+' • Customer: '+(p.customer||'-')+' • Plat: '+(p.plat||'-');document.getElementById('modal').classList.add('open');}
+function tutupModal(){document.getElementById('modal').classList.remove('open');}
+function simpan(){
+  if(mode=='bayar'){
+    let nom=Number(document.getElementById('bNominal').value||0);if(nom<=0){alert('Isi nominal bayar dulu beb!');return;}
+    let arr=getPiutang();let p=arr.find(x=>x.id==bayarId);if(!p) return;
+    if(nom>Number(p.sisa||0)){if(!confirm('Bayar nya lebih gede dari sisa beb ('+rp(p.sisa)+')! Tetep lanjut beb?')) return; nom=Number(p.sisa||0);}
+    p.dibayar=Number(p.dibayar||0)+nom; p.sisa=Number(p.total||0)-Number(p.dibayar||0); if(p.sisa<=0){p.sisa=0;p.status='lunas';}
+    if(p.sisa<=0 && p.refNo){
+      let trx=getTrx();let ti=trx.findIndex(t=>(t.noWO||t.noNota)==p.refNo);if(ti>=0){trx[ti].status='lunas';trx[ti].metodeBayar='CREDIT - LUNAS';trx[ti].tanggalLunas=new Date().toISOString();setTrx(trx);}
+    }
+    setPiutang(arr);tutupModal();render();alert('Bayar '+rp(nom)+' tersimpan beb! ✅\nSisa piutang: '+rp(p.sisa));return;
+  }
+  let no=document.getElementById('fNo').value.trim()||('WO-'+Date.now());
+  let cus=document.getElementById('fCustomer').value.trim();if(!cus){alert('Isi customer dulu beb!');return;}
+  let total=Number(document.getElementById('fTotal').value||0);if(total<=0){alert('Isi total piutang dulu beb!');return;}
+  let bayar=Number(document.getElementById('fBayar').value||0);
+  let arr=getPiutang();
+  arr.push({id:Date.now(), noWO:no, refNo:no, customer:cus, nama:cus, plat:document.getElementById('fPlat').value||'-', tanggal:document.getElementById('fTanggal').value||todayStr(), jatuhTempo:document.getElementById('fJatuh').value||todayStr(), total:total, dibayar:bayar, sisa:Math.max(0,total-bayar), status:(total-bayar<=0?'lunas':'belum'), sumber:'manual', keterangan:document.getElementById('fKet').value||'Piutang manual beb!'});
+  setPiutang(arr);tutupModal();render();alert('Piutang tersimpan beb! ✅');
+}
+function lunasin(id){
+  if(!confirm('Lunasin piutang ini beb?')) return;
+  let arr=getPiutang();let p=arr.find(x=>x.id==id);if(!p) return;
+  p.dibayar=p.total;p.sisa=0;p.status='lunas';setPiutang(arr);
+  if(p.refNo){
+    let trx=getTrx();let ti=trx.findIndex(t=>(t.noWO||t.noNota)==p.refNo);if(ti>=0){trx[ti].status='lunas';trx[ti].metodeBayar='CREDIT - LUNAS';trx[ti].tanggalLunas=new Date().toISOString();setTrx(trx);}
+  }
+  render();
+}
+function hapus(id){if(!confirm('Hapus piutang ini beb?')) return;setPiutang(getPiutang().filter(x=>x.id!=id));render();}
+syncDariTransaksi(false);
+render();
+</script>
+</body>
+</html>

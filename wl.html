@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WL - Pan Jepun</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#eef2f6;padding:12px;color:#0f172a}
+.header{background:#0f172a;color:#fff;padding:12px 16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.header h1{margin:0;font-size:17px}
+.header p{margin:2px 0 0;opacity:.7;font-size:11px}
+.header .big{font-size:22px}
+.nav{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.nav a{text-decoration:none;background:#fff;padding:7px 12px;border-radius:99px;color:#0f172a;font-weight:700;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.nav a.active{background:#f59e0b;color:#fff}
+.layout{display:grid;grid-template-columns:360px 1fr;gap:12px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card h2{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:6px}
+.card h2 span{font-size:11px;font-weight:600;color:#64748b}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #dbe3ec;border-radius:9px;margin-bottom:8px;font-size:13px;outline:none;background:#f8fafc}
+input:focus,select:focus,textarea:focus{border-color:#f59e0b;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:0;border-radius:9px;padding:9px 10px;font-weight:800;cursor:pointer;font-size:12px}
+.btn-add{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#fff;width:100%;padding:11px;box-shadow:0 3px 0 #d97706}
+.btn-trx{background:#16a34a;color:#fff;flex:1}
+.btn-del{background:#fee2e2;color:#dc2626}
+.btn-call{background:#e0f2fe;color:#0369a1}
+.count{background:#fff7d6;border:1px solid #fde68a;padding:9px 12px;border-radius:9px;font-weight:800;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between}
+.count b{color:#92400e}
+.cari{margin-bottom:10px}
+.wl-item{border:1px solid #e2e8f0;border-radius:11px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;background:#fff}
+.wl-item:hover{border-color:#f59e0b}
+.wl-item b{font-size:14px}
+.num{width:34px;height:34px;border-radius:10px;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;flex-shrink:0}
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;background:#fef3c7;color:#92400e;margin-top:3px}
+.meta{font-size:11px;color:#64748b;margin-top:3px;line-height:1.5}
+.actions{display:flex;gap:5px;flex-wrap:wrap;min-width:210px;justify-content:flex-end}
+.empty{text-align:center;color:#94a3b8;padding:24px 10px;font-size:13px;border:1px dashed #cbd5e1;border-radius:11px}
+.hint{font-size:11px;color:#64748b;background:#f1f5f9;padding:8px 10px;border-radius:8px;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div><h1>⏳ WAITING LIST - PAN JEPUN</h1><p>Yang ngantri pas rame beb • Kalau sepi langsung Transaksi beb</p></div>
+  <div class="big">⏳</div>
+</div>
+
+<div class="nav">
+  <a href="dashboard.html">🏠 Dashboard</a>
+  <a href="booking.html">📅 Booking</a>
+  <a href="wl.html" class="active">⏳ WL</a>
+  <a href="transaksi.html">💰 Transaksi</a>
+  <a href="selesai.html">📺 Monitor Selesai</a>
+</div>
+
+<div class="layout">
+<div class="card">
+  <h2>➕ Tambah WL <span>• isi cepet beb</span></h2>
+  <input id="nama" placeholder="Nama Customer *">
+  <input id="plat" placeholder="Plat * ex: DK 1234 AB">
+  <div class="row">
+    <input id="mobil" placeholder="Mobil ex: Avanza">
+    <input id="hp" placeholder="No HP / WA">
+  </div>
+  <select id="service">
+    <option value="Service Berkala">Service Berkala</option>
+    <option value="Ganti Oli">Ganti Oli</option>
+    <option value="Service Rem">Service Rem</option>
+    <option value="Service AC">Service AC</option>
+    <option value="Tune Up">Tune Up</option>
+    <option value="Ganti Ban">Ganti Ban</option>
+    <option value="Cek Kaki-kaki">Cek Kaki-kaki</option>
+    <option value="Lainnya">Lainnya</option>
+  </select>
+  <textarea id="keluhan" rows="2" placeholder="Keluhan / Catatan..."></textarea>
+  <button class="btn-add" onclick="tambahWL()">+ MASUKIN WL BEB</button>
+  <div class="hint">💡 <b>Tips beb:</b> Kalau bengkel sepi beb, nggak usah WL beb, langsung ke <b>Transaksi</b> aja beb, lebih cepet beb!</div>
+</div>
+
+<div class="card">
+  <h2>📋 Daftar Antrian <span id="judulKanan"></span></h2>
+  <div class="count"><span id="countWL">⏳ Antrian WL: 0 orang</span><b id="statusSepi">Sepi beb</b></div>
+  <input class="cari" id="cari" placeholder="🔍 Cari nama / plat beb..." oninput="renderWL()">
+  <div id="listWL"></div>
+</div>
+</div>
+
+<script>
+const KEY_WL='wlPanJepun';
+const KEY_TRX='transaksiPanJepun';
+function getWL(){try{return JSON.parse(localStorage.getItem(KEY_WL))||[]}catch(e){return[]}}
+function setWL(d){localStorage.setItem(KEY_WL,JSON.stringify(d));}
+function getTrx(){try{return JSON.parse(localStorage.getItem(KEY_TRX))||[]}catch(e){return[]}}
+
+function tambahWL(){
+  let nama=document.getElementById('nama').value.trim();
+  let plat=document.getElementById('plat').value.trim().toUpperCase();
+  let mobil=document.getElementById('mobil').value.trim();
+  let hp=document.getElementById('hp').value.trim();
+  let service=document.getElementById('service').value;
+  let keluhan=document.getElementById('keluhan').value.trim();
+  if(!nama||!plat){alert('Nama & Plat wajib diisi beb!');return;}
+  let wl=getWL();
+  wl.push({id:Date.now(),nama,plat,mobil,hp,service,keluhan,jamDatang:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),tanggal:new Date().toLocaleDateString('id-ID')});
+  setWL(wl);
+  ['nama','plat','mobil','hp','keluhan'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('nama').focus();
+  renderWL();
+}
+
+function renderWL(){
+  let all=getWL();
+  let cari=(document.getElementById('cari').value||'').toLowerCase();
+  let wl=cari?all.filter(x=>(x.nama+' '+x.plat).toLowerCase().includes(cari)):all;
+  document.getElementById('countWL').innerText='⏳ Antrian WL: '+all.length+' orang';
+  document.getElementById('statusSepi').innerText=all.length==0?'Sepi beb, langsung Transaksi beb!':'Masih rame beb';
+  document.getElementById('judulKanan').innerText='• '+all.length+' antrian';
+  let html='';
+  if(wl.length==0) html='<div class="empty">Nggak ada antrian WL beb, sepi beb 😊<br>Customer baru langsung ke Transaksi aja beb!</div>';
+  wl.forEach(x=>{
+    let antrian=all.findIndex(v=>v.id==x.id)+1;
+    html+=`<div class="wl-item">
+      <div style="display:flex;gap:10px">
+        <div class="num">${antrian}</div>
+        <div>
+          <b>${x.nama} • ${x.plat}</b><br>
+          <span class="badge">DATANG ${x.jamDatang} • ANTRIAN #${antrian}</span>
+          <div class="meta">🚗 ${x.mobil||'-'} &nbsp;|&nbsp; 🔧 ${x.service} &nbsp;|&nbsp; 📱 ${x.hp||'-'}<br>📝 ${x.keluhan||'Nggak ada catatan beb'} • 📅 ${x.tanggal}</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-trx" onclick="masukTransaksi(${x.id})">💰 Masuk Transaksi</button>
+        ${x.hp?`<button class="btn-call" onclick="window.open('https://wa.me/62${x.hp.replace(/^0/,'').replace(/[^0-9]/g,'')}')">💬 WA</button>`:''}
+        <button class="btn-del" onclick="hapusWL(${x.id})">🗑️</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('listWL').innerHTML=html;
+}
+
+// FIX WO BEB - WL KE TRANSAKSI SEKARANG ADA NO WO NYA BEB!
+function bikinNoWO(){
+  let trx=getTrx();
+  let max=0;
+  trx.forEach(x=>{
+    let m=String(x.noWO||'').match(/(\d+)/);
+    if(m) max=Math.max(max, parseInt(m[1]));
+  });
+  return 'WO-'+String(max+1).padStart(3,'0');
+}
+
+function masukTransaksi(id){
+  let wl=getWL();
+  let b=wl.find(x=>x.id==id);
+  if(!b) return;
+  if(!confirm('Pindahin '+b.nama+' ('+b.plat+') ke Transaksi beb?\nWL nya bakal HILANG beb!')) return;
+  let noWOBaru=bikinNoWO();
+  let trx=getTrx();
+  trx.push({
+    id:Date.now(),
+    noWO:noWOBaru,
+    nama:b.nama, plat:b.plat, mobil:b.mobil, hp:b.hp,
+    service:b.service, keluhan:b.keluhan,
+    jenis:'WL', status:'On Progress',
+    tanggal:b.tanggal, tanggalTampil:b.tanggal,
+    jamMasuk:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),
+    dariWL:b.id,
+    qty:1, harga:0, total:0,
+    namaPart:b.service, kode:''
+  });
+  localStorage.setItem(KEY_TRX,JSON.stringify(trx));
+  setWL(wl.filter(x=>x.id!=id));
+  alert('Udah masuk Transaksi beb!\nNo WO: '+noWOBaru+' beb!\nWL nya udah hilang beb!');
+  renderWL();
+  location.href='transaksi.html';
+}
+function hapusWL(id){
+  if(!confirm('Hapus WL ini beb? Customer batal beb?')) return;
+  setWL(getWL().filter(x=>x.id!=id));
+  renderWL();
+}
+renderWL();
+</script>
+</body>
+</html>

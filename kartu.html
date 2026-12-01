@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Kartu Stok</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+html,body{height:100%;overflow:hidden}
+body{background:#0b1e2e;color:#fff}
+.main{padding:8px;max-width:1400px;margin:0 auto;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;flex-shrink:0}.top h2{font-size:18px}.top p{font-size:11px;color:#9fb8c8}
+.btn{padding:5px 10px;border-radius:20px;border:none;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}.green{background:#2ecc71;color:#fff}.orange{background:#ff8a00;color:#fff}.dark{background:#0b1e2e;color:#fff;border:1px solid #24455c}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:7px 9px;border-radius:8px;outline:none;font-size:12px;min-width:0}
+.box{background:#12344a;border-radius:12px;padding:10px;display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:1}
+.table-wrap{overflow:auto;flex:1;min-height:0;border-radius:8px;border:1px solid #24455c}.table-wrap::-webkit-scrollbar{width:6px;height:6px}.table-wrap::-webkit-scrollbar-thumb{background:#2ecc71;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:1000px}
+thead th{position:sticky;top:0;background:#0a2536;padding:8px;text-align:left;font-size:11px;color:#9fb8c8;white-space:nowrap;z-index:2}
+thead th.right, tbody td.right{text-align:right}
+tbody td{padding:7px 8px;border-bottom:1px solid #1e3a4f;vertical-align:middle}
+tbody tr:hover{background:#1a4a6b}
+.kode{font-weight:800;color:#ff9d00;white-space:nowrap}
+.pill-masuk{background:#2ecc71;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.pill-keluar{background:#ff4444;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.sisa-minus{color:#ff4444;font-weight:900}
+.sisa-ok{color:#2ecc71;font-weight:900}
+/* CARD KECIL OVERVIEW BEB */
+.overview{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;flex-shrink:0}
+.ov{background:#0e2a3d;border:1px solid #24455c;border-radius:10px;padding:8px}
+.ov small{font-size:10px;color:#9fb8c8;display:block}.ov b{font-size:14px;display:block;margin-top:2px}
+@media(max-width:1000px){html,body{overflow:auto;height:auto}.main{height:auto;overflow:visible}.box{overflow:visible}.table-wrap{overflow:auto;max-height:560px;flex:none}.overview{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div style="display:flex;align-items:center;gap:12px">
+<button onclick="location.href='dashboard.html'" style="background:#ff8a00;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;font-size:12px">← 🏠 Dashboard</button>
+<div><h2>📋 Kartu Stok - Mutasi Stok</h2><p>Urut dari lama beb! MASUK dulu baru KELUAR beb, biar nggak minus beb!</p></div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn dark" onclick="location.href='pembelian.html'">📥 Pembelian</button><button class="btn dark" onclick="location.href='transaksi.html'">💰 Transaksi</button><button class="btn dark" onclick="location.href='mstrbg.html'">📦 Master Barang</button><button class="btn dark" onclick="location.href='laporan.html'">📋 Laporan</button></div>
+</div>
+
+<!-- OVERVIEW CARD KECIL BEB -->
+<div class="overview">
+<div class="ov"><small>📋 TOTAL BARIS KARTU</small><b id="ovBaris" style="color:#fff">0</b></div>
+<div class="ov"><small>🟢 TOTAL MASUK</small><b id="ovMasuk" style="color:#2ecc71">0</b></div>
+<div class="ov"><small>🔴 TOTAL KELUAR</small><b id="ovKeluar" style="color:#ff4444">0</b></div>
+<div class="ov"><small>📦 STOK AKHIR (MASUK - KELUAR)</small><b id="ovSisa" style="color:#ff9d00">0</b></div>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;flex-shrink:0">
+<input id="cariKartu" placeholder="🔍 Cari kode / nama / keterangan / no ref beb..." oninput="renderKartu()" style="flex:2;min-width:220px">
+<select id="filterKode" onchange="renderKartu()" style="flex:1;min-width:160px"><option value="">-- Semua Kode Barang --</option></select>
+<select id="filterJenis" onchange="renderKartu()" style="flex:1;min-width:140px"><option value="">-- Semua Jenis --</option><option value="MASUK">🟢 MASUK</option><option value="KELUAR">🔴 KELUAR</option></select>
+<button class="btn dark" onclick="document.getElementById('cariKartu').value='';document.getElementById('filterKode').value='';document.getElementById('filterJenis').value='';renderKartu()">✕ Bersihkan</button>
+</div>
+
+<div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px">
+<h3>Riwayat Mutasi <span id="jmlKartu" style="color:#2ecc71;font-size:12px"></span></h3>
+<span style="font-size:11px;color:#9fb8c8">⬆️ Atas = Paling Lama • 🟢 MASUK dulu baru 🔴 KELUAR kalau tanggal sama beb!</span>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kode</th><th>Nama Barang</th><th>Jenis</th><th class="right">Masuk</th><th class="right">Keluar</th><th class="right">Sisa</th><th>Keterangan</th><th>Ref</th></tr></thead><tbody id="tbodyKartu"></tbody></table></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:6px;flex-shrink:0">
+<span id="infoBawah" style="font-size:11px;color:#9fb8c8"></span>
+<button class="btn orange" onclick="perbaikiUrutan()">🔄 Perbaiki Urutan + Hitung Ulang Sisa</button>
+</div>
+</div>
+<p style="text-align:center;color:#6b8a9e;font-size:11px;margin-top:6px;flex-shrink:0">PAN JEPUN OSS • Sawan, Bali • Suksma beb! 🙏</p>
+</div>
+<script>
+function getKartu(){return JSON.parse(localStorage.getItem('kartuStokPanJepun')||'[]');}
+function setKartu(a){localStorage.setItem('kartuStokPanJepun',JSON.stringify(a));}
+function getMaster(){return JSON.parse(localStorage.getItem('masterBarangPanJepun')||'[]');}
+function rp(n){return Number(n||0).toLocaleString('id-ID');}
+
+// === URUT YANG BENER BEB - INI KUNCINYA BEB! ===
+// 1. Tanggal lama di atas beb!
+// 2. Kalau tanggal sama beb, MASUK dulu baru KELUAR beb!
+// 3. Kalau masih sama beb, yang dibuat duluan di atas beb!
+function urutKartu(arr){
+  return arr.slice().sort((a,b)=>{
+    let t = String(a.tanggal||'').localeCompare(String(b.tanggal||''));
+    if(t!=0) return t;
+    let ja = a.jenis=='MASUK'?0:1;
+    let jb = b.jenis=='MASUK'?0:1;
+    if(ja!=jb) return ja-jb;
+    // Kalau id angka beb, urut angka beb. Kalau id ada huruf beb, urut string beb!
+    let ida = String(a.id||'');
+    let idb = String(b.id||'');
+    // Ambil angka depan id beb, biar urutan bikin nya ke-urut beb!
+    let na = parseInt(ida.replace(/\D/g,''))||0;
+    let nb = parseInt(idb.replace(/\D/g,''))||0;
+    if(na!=nb) return na-nb;
+    return ida.localeCompare(idb);
+  });
+}
+
+// === HITUNG SISA URUT DARI ATAS BEB - BIAR NGGAK MINUS BEB! ===
+function hitungSisaUrut(dataUrut){
+  let saldo={};
+  dataUrut.forEach(k=>{
+    if(saldo[k.kode]==undefined) saldo[k.kode]=0;
+    saldo[k.kode] = saldo[k.kode] + Number(k.masuk||0) - Number(k.keluar||0);
+    k.sisa = saldo[k.kode];
+  });
+  return saldo;
+}
+
+function isiFilterKode(){
+  let master=getMaster();
+  let sel=document.getElementById('filterKode');
+  let cur=sel.value;
+  sel.innerHTML='<option value="">-- Semua Kode Barang --</option>'+master.map(b=>'<option value="'+b.kode+'">'+b.kode+' - '+b.nama+'</option>').join('');
+  if(cur) sel.value=cur;
+}
+
+function renderKartu(){
+  let all=urutKartu(getKartu());
+  // Hitung sisa dulu dari SEMUA data yang udah urut beb, baru di-filter buat tampil beb!
+  // Biar kalau filter 1 barang beb, sisa nya tetep bener beb!
+  hitungSisaUrut(all);
+  let cari=(document.getElementById('cariKartu').value||'').toLowerCase();
+  let fKode=document.getElementById('filterKode').value;
+  let fJenis=document.getElementById('filterJenis').value;
+  let data=all;
+  if(fKode) data=data.filter(x=>x.kode==fKode);
+  if(fJenis) data=data.filter(x=>x.jenis==fJenis);
+  if(cari) data=data.filter(x=>((x.kode||'')+' '+(x.nama||'')+' '+(x.keterangan||'')+' '+(x.refNo||'')+' '+(x.tanggal||'')).toLowerCase().includes(cari));
+
+  // Overview beb - dari data yang ke-filter beb!
+  document.getElementById('ovBaris').innerText = data.length + ' baris';
+  document.getElementById('ovMasuk').innerText = rp(data.reduce((a,b)=>a+Number(b.masuk||0),0));
+  document.getElementById('ovKeluar').innerText = rp(data.reduce((a,b)=>a+Number(b.keluar||0),0));
+  // Kalau filter 1 kode beb, sisa akhir = sisa baris terakhir beb!
+  let sisaAkhir = data.length? Number(data[data.length-1].sisa||0) : 0;
+  document.getElementById('ovSisa').innerText = rp(sisaAkhir) + (fKode?' (kode '+fKode+')':' (total semua, beda-beda kode beb!)');
+
+  document.getElementById('jmlKartu').innerText='('+data.length+' baris)';
+  document.getElementById('infoBawah').innerText = 'Tampil '+data.length+' dari '+all.length+' baris beb! Urut lama ke baru beb!';
+  let tbody=document.getElementById('tbodyKartu');
+  if(data.length==0){tbody.innerHTML='<tr><td colspan="9" style="text-align:center;padding:40px;color:#8aa8bb">Belum ada kartu stok beb!<br>Input dari Pembelian (MASUK) atau Transaksi (KELUAR) dulu beb!</td></tr>';return;}
+  tbody.innerHTML=data.map(k=>{
+    let jenisHtml = k.jenis=='MASUK' ? '<span class="pill-masuk">🟢 MASUK</span>' : '<span class="pill-keluar">🔴 KELUAR</span>';
+    let sisaClass = Number(k.sisa||0)<0 ? 'sisa-minus' : 'sisa-ok';
+    let sisaText = Number(k.sisa||0)<0 ? '⚠️ '+k.sisa+' MINUS!' : k.sisa;
+    return '<tr><td style="white-space:nowrap">'+(k.tanggal||'-')+'</td><td><span class="kode">'+(k.kode||'-')+'</span></td><td><b>'+(k.nama||'-')+'</b></td><td>'+jenisHtml+'</td><td class="right" style="color:#2ecc71;font-weight:700">'+(Number(k.masuk||0)?Number(k.masuk||0):'-')+'</td><td class="right" style="color:#ff4444;font-weight:700">'+(Number(k.keluar||0)?Number(k.keluar||0):'-')+'</td><td class="right '+sisaClass+'">'+sisaText+'</td><td>'+(k.keterangan||'-')+'</td><td style="white-space:nowrap;color:#9fb8c8">'+(k.refNo||'-')+'</td></tr>';
+  }).join('');
+}
+
+// Tombol perbaiki beb - buat data lama yang udah keacak beb!
+function perbaikiUrutan(){
+  let all=urutKartu(getKartu());
+  hitungSisaUrut(all);
+  setKartu(all);
+  renderKartu();
+  alert('Udah dibenerin beb! ✅\nUrutannya sekarang: Tanggal lama di atas, MASUK dulu baru KELUAR beb!\nSisa udah dihitung ulang beb, nggak minus lagi beb!');
+}
+
+isiFilterKode();
+renderKartu();
+window.addEventListener('storage',()=>{isiFilterKode();renderKartu();});
+</script>
+</body>
+</html>

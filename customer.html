@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Customer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff}.main{padding:10px;max-width:1100px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:10px}
+.box{background:#12344a;border-radius:12px;padding:12px}.box h3{font-size:14px;margin-bottom:8px}
+input{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:8px;border-radius:8px;margin-bottom:8px;font-size:12px}
+.btn{padding:7px 12px;border-radius:20px;border:none;font-weight:700;cursor:pointer;color:#fff;font-size:11px}.green{background:#2ecc71}.red{background:#ff4444}.blue{background:#2196f3}.orange{background:#ff8a00}.dark{background:#0b1e2e;border:1px solid #24455c}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;padding:8px;color:#9fb8c8;border-bottom:1px solid #24455c}td{padding:8px;border-bottom:1px solid #1e3a4f}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="btn orange" onclick="location.href='dashboard.html'">← 🏠 Dashboard</button><div><h2>👤 Customer</h2><p style="font-size:11px;color:#9fb8c8">Data pelanggan beb, biar nggak ketik ulang di Transaksi beb!</p></div></div><div style="display:flex;gap:6px"><button class="btn dark" onclick="location.href='master.html'">📦 Master</button><button class="btn dark" onclick="location.href='mstrbg.html'">📦 Barang</button><button class="btn dark" onclick="location.href='supplier.html'">🏭 Supplier</button><button class="btn dark" onclick="location.href='transaksi.html'">💰 Transaksi</button></div></div>
+<div class="grid">
+<div class="box"><h3>📝 Form Customer</h3>
+<input id="fNama" placeholder="Nama Customer beb">
+<input id="fPlat" placeholder="No Polisi beb - DK 1234 AB" style="text-transform:uppercase">
+<input id="fMobil" placeholder="Jenis Mobil beb - Avanza / Pajero">
+<input id="fTelp" placeholder="No HP beb">
+<input id="fAlamat" placeholder="Alamat beb">
+<button id="btnSimpan" class="btn green" style="width:100%;padding:10px" onclick="simpan()">✅ Simpan Customer</button>
+<button id="btnBatal" class="btn red" style="display:none;width:100%;padding:8px;margin-top:6px" onclick="resetForm()">✕ Batal Edit</button>
+</div>
+<div class="box"><h3>Daftar Customer <span id="jml" style="color:#ff9d00"></span></h3>
+<input id="cari" placeholder="🔍 Cari nama / plat / mobil beb..." oninput="render()">
+<table><thead><tr><th>Nama</th><th>Plat / Mobil</th><th>Telp</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table>
+</div>
+</div>
+</div>
+<script>
+let editId=null;
+function getC(){return JSON.parse(localStorage.getItem('customerPanJepun')||'[]');}
+function saveC(a){localStorage.setItem('customerPanJepun',JSON.stringify(a));}
+function resetForm(){editId=null;['fNama','fPlat','fMobil','fTelp','fAlamat'].forEach(id=>document.getElementById(id).value='');document.getElementById('btnSimpan').innerText='✅ Simpan Customer';document.getElementById('btnBatal').style.display='none';}
+function simpan(){
+  let nama=document.getElementById('fNama').value.trim();let plat=document.getElementById('fPlat').value.trim().toUpperCase();let mobil=document.getElementById('fMobil').value.trim();let telp=document.getElementById('fTelp').value.trim();let alamat=document.getElementById('fAlamat').value.trim();
+  if(!nama){alert('Isi Nama dulu beb!');return;}
+  if(!plat){alert('Isi Plat dulu beb!');return;}
+  let arr=getC();
+  if(editId){let i=arr.findIndex(x=>x.id==editId);arr[i]={id:editId,nama,plat,mobil,telp,alamat};}
+  else{arr.push({id:Date.now(),nama,plat,mobil,telp,alamat});}
+  saveC(arr);resetForm();render();
+}
+function edit(id){let t=getC().find(x=>x.id==id);if(!t)return;editId=id;document.getElementById('fNama').value=t.nama;document.getElementById('fPlat').value=t.plat;document.getElementById('fMobil').value=t.mobil||'';document.getElementById('fTelp').value=t.telp||'';document.getElementById('fAlamat').value=t.alamat||'';document.getElementById('btnSimpan').innerText='✅ Update Customer';document.getElementById('btnBatal').style.display='block';}
+function hapus(id){let t=getC().find(x=>x.id==id);if(!confirm('Hapus customer '+t.nama+' beb?'))return;saveC(getC().filter(x=>x.id!=id));if(editId==id)resetForm();render();}
+function render(){
+  let cari=(document.getElementById('cari').value||'').toLowerCase();let data=getC();if(cari)data=data.filter(x=>(x.nama+' '+x.plat+' '+x.mobil+' '+x.telp).toLowerCase().includes(cari));
+  document.getElementById('jml').innerText='('+data.length+')';
+  document.getElementById('tbody').innerHTML=data.length?data.map(t=>'<tr><td><b>'+t.nama+'</b></td><td><b style="color:#ff9d00">'+t.plat+'</b><br><small style="color:#9fb8c8">'+(t.mobil||'')+'</small></td><td>'+(t.telp||'-')+'<br><small style="color:#9fb8c8">'+(t.alamat||'')+'</small></td><td style="white-space:nowrap"><button class="btn blue" onclick="edit('+t.id+')">✏️</button> <button class="btn red" onclick="hapus('+t.id+')">🗑️</button></td></tr>').join(''):'<tr><td colspan="4" style="text-align:center;padding:30px;color:#8aa8bb">Belum ada customer beb!</td></tr>';
+}
+render();
+</script>
+</body>
+</html>

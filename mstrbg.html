@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Master Barang</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff;min-height:100vh}
+.main{padding:8px;max-width:1300px;margin:0 auto;width:100%;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px;flex-wrap:wrap}.top h2{font-size:18px}.top p{font-size:11px;color:#9fb8c8}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:8px;flex:1;min-height:0}
+.box{background:#12344a;border-radius:12px;padding:10px;display:flex;flex-direction:column;min-height:0}.box h3{font-size:13px;margin-bottom:6px}
+.scroll-area{flex:1;overflow-y:auto;padding-right:4px;min-height:0}.scroll-area::-webkit-scrollbar{width:6px}.scroll-area::-webkit-scrollbar-thumb{background:#ff8a00;border-radius:10px}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:7px 8px;border-radius:8px;outline:none;font-size:12px;min-width:0}
+input:focus,select:focus{border-color:#ff8a00}
+.btn{padding:3px 8px;border-radius:20px;border:none;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}.green{background:#2ecc71;color:#fff}.orange{background:#ff8a00;color:#fff}.dark{background:#0b1e2e;color:#fff;border:1px solid #24455c}
+.stepper{display:flex;gap:6px;align-items:stretch}.stepper button{width:36px;background:#0b1e2e;color:#fff;border:1px solid #24455c;border-radius:8px;font-size:18px;font-weight:800;cursor:pointer;flex-shrink:0}.stepper button:active{background:#ff8a00}.stepper input{text-align:center;font-weight:800;font-size:14px;padding:7px 4px}
+.kat-wrap{display:flex;gap:6px;align-items:stretch}.kat-wrap select{flex:1;min-width:0}.btn-icon{width:34px;flex-shrink:0;padding:0;border-radius:8px;font-size:18px;font-weight:800;cursor:pointer;border:none;color:#fff;display:flex;align-items:center;justify-content:center}.btn-plus{background:#2ecc71}.btn-minus{background:#ff4444}.btn-icon:active{transform:scale(.92)}
+.table-wrap{flex:1;overflow:auto;min-height:0;border-radius:8px;border:1px solid #24455c}.table-wrap::-webkit-scrollbar{width:6px;height:6px}.table-wrap::-webkit-scrollbar-thumb{background:#ff8a00;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;min-width:760px;line-height:1.1}
+thead th{position:sticky;top:0;background:#0a2536;padding:5px 6px;text-align:left;font-size:10px;color:#9fb8c8;white-space:nowrap;z-index:2}
+thead th.right, tbody td.right{text-align:right}
+tbody td{padding:4px 6px;border-bottom:1px solid #1e3a4f;vertical-align:middle}
+tbody tr:hover{background:#0e2a3d}
+.stok-ok{background:#2ecc71;color:#fff;padding:2px 6px;border-radius:20px;font-size:9px;font-weight:700;white-space:nowrap}.stok-low{background:#ff8a00;color:#fff;padding:2px 6px;border-radius:20px;font-size:9px;font-weight:700;white-space:nowrap}.stok-habis{background:#ff4444;color:#fff;padding:2px 6px;border-radius:20px;font-size:9px;font-weight:700;white-space:nowrap}
+.kode{font-weight:800;color:#ff9d00;white-space:nowrap;font-size:11.5px}
+.form-card{background:#0e2a3d;border-radius:10px;padding:10px;margin-bottom:8px}
+.total-card{background:#0e2a3d;border-radius:10px;padding:10px;margin-bottom:8px}
+.total-row{display:flex;justify-content:space-between;font-size:11px;padding:4px 0;border-bottom:1px dashed #24455c}.total-row:last-child{border-bottom:none}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.frow label{flex:0 0 85px;font-size:11px;color:#9fb8c8;white-space:nowrap;text-align:left;margin:0}
+.frow input,.frow select{flex:1}
+.frow .kat-wrap{flex:1}
+#printArea{display:none}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+html,body{height:auto;overflow:visible;background:#fff;width:100%;margin:0 !important;padding:0 !important}
+body{background:#fff;color:#000}
+.main{display:none !important}
+#printArea{display:block !important;width:100% !important;max-width:100% !important;margin:0 !important;padding:0 !important;box-sizing:border-box !important;font-family:'Times New Roman',Times,serif !important;font-size:12pt;color:#000}
+#printArea *{font-family:'Times New Roman',Times,serif !important;font-size:12pt;box-sizing:border-box !important}
+#printArea table{width:100% !important;max-width:100% !important;table-layout:fixed !important;border-collapse:collapse !important;border:none !important}
+#printArea td,#printArea th{word-wrap:break-word;overflow-wrap:break-word;border:none !important;border-bottom:none !important}
+#printArea tbody td{border:none !important;border-bottom:none !important}
+}
+@media(max-width:1000px){.main{height:auto;overflow:visible}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div style="display:flex;align-items:center;gap:12px">
+<button onclick="location.href='dashboard.html'" style="background:#ff8a00;color:#fff;border:none;padding:7px 12px;border-radius:20px;cursor:pointer;font-weight:700;font-size:12px">← 🏠 Dashboard</button>
+<div><h2>📦 Master Barang - Jasa + Barang</h2><p>Total = HPP x Jumlah beb! Itu aset stok owner beb, bukan omset beb!</p></div>
+</div>
+<div style="display:flex;gap:6px"><button class="btn dark" style="padding:6px 10px;font-size:11px" onclick="cetakMaster()">🖨️ Print</button><button class="btn dark" style="padding:6px 10px;font-size:11px" onclick="exportCSV()">📥 Export CSV</button><button class="btn red" style="padding:6px 10px;font-size:11px" onclick="hapusSemuaMaster()">🗑️ Hapus Semua</button></div>
+</div>
+<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+<input id="cari" placeholder="🔍 Cari kode / nama beb..." oninput="render()" style="flex:2;min-width:220px">
+<select id="filterTipe" onchange="render()" style="flex:1;min-width:130px"><option value="Semua">Semua Tipe</option><option value="Jasa">🔧 Jasa (JSA)</option><option value="Barang">⚙️ Barang (BRG)</option></select>
+<select id="filterStok" onchange="render()" style="flex:1;min-width:140px"><option value="Semua">Semua Stok</option><option value="Ready">✅ Ready</option><option value="Menipis">⚠️ Menipis (≤5)</option><option value="Habis">❌ Habis (0)</option></select>
+<select id="filterKategori" onchange="render()" style="flex:1;min-width:140px"><option value="Semua">Semua Kategori</option></select>
+</div>
+<div class="grid">
+<div class="box"><h3>📝 Form Master</h3><div class="scroll-area">
+<div class="form-card">
+<div style="display:flex;gap:6px;margin-bottom:10px"><button id="btnTipeJasa" class="btn blue" style="flex:1;padding:8px;font-size:11px" onclick="setTipe('Jasa')">🔧 JASA</button><button id="btnTipeBarang" class="btn green" style="flex:1;padding:8px;font-size:11px" onclick="setTipe('Barang')">⚙️ BARANG</button></div>
+<p id="infoTipe" style="font-size:11px;color:#8aa8bb;text-align:center;margin-bottom:10px">Pilih Jasa / Barang dulu beb!</p>
+<div class="frow"><label>Kode :</label><input id="fKode" readonly style="background:#0a2536;color:#ff9d00;font-weight:800"></div>
+<div class="frow"><label>Nama :</label><input id="fNama" placeholder="Jasa Service AC / Oli Mesin 4L"></div>
+<div class="frow"><label>HPP :</label><input id="fHPP" type="number" placeholder="30000 - modal / harga beli beb"></div>
+<div class="frow"><label>Harga Jual :</label><input id="fHarga" type="number" placeholder="45000 - harga jual beb"></div>
+<p id="infoMargin" style="font-size:11px;color:#2ecc71;margin:0 0 8px 93px">Margin: Rp 0</p>
+<div class="frow"><label>Kategori :</label><div class="kat-wrap"><select id="fKategori"><option value="">-- Pilih Kategori --</option></select><button type="button" class="btn-icon btn-plus" onclick="tambahKategori()" title="Tambah Kategori">+</button><button type="button" class="btn-icon btn-minus" onclick="hapusKategoriTerpilih()" title="Hapus Kategori">−</button></div></div>
+<div id="wrapStok">
+<div class="frow"><label>Stok Awal :</label><div class="stepper" style="flex:1"><button type="button" onclick="ubahStok(-1)">−</button><input id="fStok" type="number" value="10" min="0" oninput="if(this.value<0)this.value=0"><button type="button" onclick="ubahStok(1)">+</button></div></div>
+<p style="font-size:10px;color:#ff8a00;margin:-4px 0 8px 93px">Nambah selanjutnya dari Pembelian beb!</p>
+</div>
+<div style="display:flex;gap:6px;margin-top:10px"><button id="btnSimpan" class="btn green" style="flex:1;padding:9px;font-size:11px" onclick="simpanMaster()">✅ Simpan</button><button class="btn dark" style="padding:9px 12px;font-size:11px" onclick="resetForm()">↺ Reset</button></div>
+<button id="btnBatalEdit" class="btn red" style="display:none;width:100%;padding:8px;margin-top:6px;font-size:11px" onclick="batalEdit()">✕ Batal Edit</button>
+<p id="formStatus" style="font-size:11px;color:#8aa8bb;margin-top:8px;text-align:center">Isi form beb!</p>
+</div>
+<div class="total-card"><h4 style="font-size:11px;color:#9fb8c8;margin-bottom:6px">📊 RINGKASAN - ASET OWNER BEB!</h4>
+<div class="total-row"><span>🔧 Total Jasa</span><b id="totalJasa">0</b></div>
+<div class="total-row"><span>⚙️ Total Barang</span><b id="totalBarang">0</b></div>
+<div class="total-row"><span>📦 Total Stok (pcs)</span><b id="totalStok">0 pcs</b></div>
+<div class="total-row"><span>💰 Total Aset Stok (HPP x Jumlah)</span><b id="nilaiStok" style="color:#ff9d00">Rp 0</b></div>
+<div class="total-row"><span>💸 Kalau Dijual Semua (Harga Jual x Jumlah)</span><b id="nilaiJual" style="color:#2ecc71">Rp 0</b></div>
+<div class="total-row"><span>📈 Potensi Untung (Jual - HPP)</span><b id="potensiUntung" style="color:#2ecc71">Rp 0</b></div>
+<div class="total-row"><span>⚠️ Menipis</span><b id="countMenipis" style="color:#ff8a00">0</b></div>
+<div class="total-row"><span>❌ Habis</span><b id="countHabis" style="color:#ff4444">0</b></div></div>
+<div class="total-card"><h4 style="font-size:11px;color:#9fb8c8;margin-bottom:6px">⚠️ STOK MENIPIS</h4><div id="listMenipis" style="font-size:11px;line-height:1.4">-</div></div>
+</div></div>
+<div class="box">
+<h3>Daftar Master <span id="jml" style="color:#ff9d00;font-size:12px"></span></h3>
+<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th class="right">HPP</th><th class="right">Harga Jual</th><th>Stok</th><th class="right">Nilai Stok (HPP x Stok)</th><th>Aksi</th></tr></thead><tbody id="tbodyMaster"></tbody></table></div>
+<div style="background:#0e2a3d;border:1px solid #ff8a00;border-radius:10px;padding:8px 10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span style="font-size:12px">💰 TOTAL ASET DALAM BENTUK STOK BEB: <b style="font-size:10px;color:#9fb8c8">(SUM HPP x JUMLAH)</b></span><b id="totalAsetBawah" style="color:#ff9d00;font-size:16px">Rp 0</b></div>
+<div style="display:flex;gap:6px;margin-top:6px"><button class="btn dark" style="flex:1;padding:8px;font-size:11px" onclick="cetakMaster()">🖨️ Print Tabel Master</button></div>
+</div>
+</div>
+</div>
+<div id="printArea"></div>
+<script>
+let tipeForm='Jasa';let editKode=null;
+function getMaster(){let m=JSON.parse(localStorage.getItem('masterBarangPanJepun')||'null');if(!m){m=[];localStorage.setItem('masterBarangPanJepun',JSON.stringify(m));}return m;}
+function saveMaster(m){localStorage.setItem('masterBarangPanJepun',JSON.stringify(m));}
+function getKategori(){let k=JSON.parse(localStorage.getItem('kategoriPanJepun')||'null');if(!k){k=[];localStorage.setItem('kategoriPanJepun',JSON.stringify(k));}return k;}
+function saveKategori(k){localStorage.setItem('kategoriPanJepun',JSON.stringify(k));}
+function rp(n){return 'Rp '+Number(n).toLocaleString('id-ID');}
+function rpNota(n){return Number(n||0).toLocaleString('id-ID');}
+function getHPP(b){if(b.hpp!=null) return Number(b.hpp||0);return Number(b.harga||0);}
+function hitungMargin(){let hpp=Number(document.getElementById('fHPP').value||0);let jual=Number(document.getElementById('fHarga').value||0);let el=document.getElementById('infoMargin');if(el) el.innerText='Margin: '+rp(jual-hpp)+'  •  HPP '+rp(hpp)+' → Jual '+rp(jual);}
+function ubahStok(delta){let inp=document.getElementById('fStok');let v=Number(inp.value||0)+delta;if(v<0)v=0;inp.value=v;}
+function renderKategoriDropdown(pilihNilai){let kats=getKategori();let sel=document.getElementById('fKategori');let cur=pilihNilai!==undefined?pilihNilai:sel.value;sel.innerHTML='<option value="">-- Pilih Kategori --</option>'+kats.map(k=>'<option value="'+k+'">'+k+'</option>').join('');if(cur && kats.includes(cur)) sel.value=cur; else sel.value='';let filter=document.getElementById('filterKategori');let curF=filter.value;filter.innerHTML='<option value="Semua">Semua Kategori</option>'+kats.map(k=>'<option value="'+k+'">'+k+'</option>').join('');if(curF && (curF=='Semua'||kats.includes(curF))) filter.value=curF;}
+function tambahKategori(){let nama=prompt('Nama Kategori Baru beb:','');if(!nama) return;nama=nama.trim();if(!nama){alert('Nama kategori nggak boleh kosong beb!');return;}let kats=getKategori();let ada=kats.some(k=>k.toLowerCase()==nama.toLowerCase());if(ada){alert('Kategori "'+nama+'" udah ada beb!');document.getElementById('fKategori').value=kats.find(k=>k.toLowerCase()==nama.toLowerCase());return;}kats.push(nama);saveKategori(kats);renderKategoriDropdown(nama);alert('Kategori baru ditambah beb! ✅ "'+nama+'"');}
+function hapusKategoriTerpilih(){let sel=document.getElementById('fKategori');let nama=sel.value;if(!nama){alert('Pilih dulu kategori yang mau dihapus beb!');return;}hapusKategori(nama);}
+function hapusKategori(nama){let pakai=getMaster().filter(x=>x.kategori==nama);if(pakai.length>0){if(!confirm('Kategori "'+nama+'" lagi dipakai sama '+pakai.length+' barang beb! Tetap hapus beb? Barang nya jadi "Lainnya" beb!')) return;let m=getMaster();m.forEach(x=>{if(x.kategori==nama) x.kategori='Lainnya';});saveMaster(m);if(!getKategori().includes('Lainnya')){let k=getKategori();k.push('Lainnya');saveKategori(k);}}else{if(!confirm('Hapus kategori "'+nama+'" beb?')) return;}let kats=getKategori().filter(k=>k!=nama);saveKategori(kats);renderKategoriDropdown('');render();alert('Kategori "'+nama+'" udah dihapus beb! ✅');}
+function setTipe(t){tipeForm=t;document.getElementById('btnTipeJasa').style.opacity=t=='Jasa'?'1':'0.5';document.getElementById('btnTipeBarang').style.opacity=t=='Barang'?'1':'0.5';document.getElementById('wrapStok').style.display=t=='Barang'?'block':'none';document.getElementById('infoTipe').innerText=t=='Jasa'?'🔧 Mode JASA beb':'⚙️ Mode BARANG beb.';if(!editKode) buatKodeOtomatis();}
+function buatKodeOtomatis(){let m=getMaster();let prefix=tipeForm=='Jasa'?'JSA':'BRG';let nomor=m.filter(x=>x.tipe==tipeForm).length+1;let kode='';while(true){kode=prefix+'-'+String(nomor).padStart(3,'0');if(!m.some(x=>x.kode==kode)) break;nomor++;}document.getElementById('fKode').value=kode;}
+function resetForm(){editKode=null;document.getElementById('fNama').value='';document.getElementById('fHarga').value='';document.getElementById('fHPP').value='';document.getElementById('fStok').value=10;document.getElementById('btnSimpan').innerText='✅ Simpan';document.getElementById('btnBatalEdit').style.display='none';document.getElementById('formStatus').innerText='Isi form beb!';hitungMargin();buatKodeOtomatis();renderKategoriDropdown('');}
+function batalEdit(){resetForm();}
+function simpanMaster(){let kode=document.getElementById('fKode').value.trim().toUpperCase();let nama=document.getElementById('fNama').value.trim();let hpp=Number(document.getElementById('fHPP').value||0);let harga=Number(document.getElementById('fHarga').value||0);let kategori=document.getElementById('fKategori').value;if(!kategori){alert('Pilih Kategori dulu beb! Kalau belum ada, pencet + dulu beb!');return;}let stok=tipeForm=='Barang'?Number(document.getElementById('fStok').value||0):999;if(!nama){alert('Isi Nama dulu beb!');return;}if(harga<=0){alert('Harga Jual harus > 0 beb!');return;}if(tipeForm=='Barang' && hpp<=0){if(!confirm('HPP nya masih 0 beb! Lanjut simpan beb? HPP 0 = Nilai Stok 0 beb!')) return;}let m=getMaster();if(editKode){let idx=m.findIndex(x=>x.kode==editKode);if(idx>=0){m[idx]={kode:editKode,nama:nama,hpp:hpp,harga:harga,stok:stok,kategori:kategori,tipe:tipeForm};saveMaster(m);alert('Berhasil di UPDATE beb! ✅ '+editKode);}}else{if(m.some(x=>x.kode==kode)){alert('Kode '+kode+' udah ada beb!');buatKodeOtomatis();return;}m.push({kode:kode,nama:nama,hpp:hpp,harga:harga,stok:stok,kategori:kategori,tipe:tipeForm});saveMaster(m);alert('Berhasil ditambah beb! ✅ '+kode+' - '+nama);}resetForm();render();}
+function editMaster(kode){let b=getMaster().find(x=>x.kode==kode);if(!b)return;editKode=kode;tipeForm=b.tipe;setTipe(tipeForm);document.getElementById('fKode').value=b.kode;document.getElementById('fNama').value=b.nama;document.getElementById('fHPP').value=getHPP(b);document.getElementById('fHarga').value=b.harga;renderKategoriDropdown(b.kategori);document.getElementById('fStok').value=b.tipe=='Barang'?b.stok:10;document.getElementById('btnSimpan').innerText='✅ Update - '+kode;document.getElementById('btnBatalEdit').style.display='block';document.getElementById('formStatus').innerText='✏️ Lagi edit '+kode+' beb!';hitungMargin();document.getElementById('fNama').focus();}
+function hapusMaster(kode){let m=getMaster();let b=m.find(x=>x.kode==kode);if(!confirm('Hapus '+kode+' - '+b.nama+' beb?'))return;m=m.filter(x=>x.kode!=kode);saveMaster(m);render();}
+function render(){let all=getMaster();let cari=(document.getElementById('cari').value||'').toLowerCase();let tipe=document.getElementById('filterTipe').value;let stokF=document.getElementById('filterStok').value;let katF=document.getElementById('filterKategori').value;let data=all;if(cari)data=data.filter(x=>(x.kode+' '+x.nama+' '+x.kategori).toLowerCase().includes(cari));if(tipe!='Semua')data=data.filter(x=>x.tipe==tipe);if(katF!='Semua')data=data.filter(x=>x.kategori==katF);if(stokF=='Ready')data=data.filter(x=>x.tipe=='Jasa'||x.stok>5);if(stokF=='Menipis')data=data.filter(x=>x.tipe=='Barang'&&x.stok>0&&x.stok<=5);if(stokF=='Habis')data=data.filter(x=>x.tipe=='Barang'&&x.stok==0);let tbody=document.getElementById('tbodyMaster');document.getElementById('jml').innerText='('+data.length+' item)';let totalNilaiTampil=0;if(data.length==0){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:16px;color:#8aa8bb">Belum ada Master Barang beb!</td></tr>';}else{tbody.innerHTML=data.map(b=>{let hpp=getHPP(b);let stokHtml=b.tipe=='Jasa'?'<span style="color:#8aa8bb">-</span>':b.stok==0?'<span class="stok-habis">❌ HABIS</span>':b.stok<=5?'<span class="stok-low">⚠️ '+b.stok+'</span>':'<span class="stok-ok">✅ '+b.stok+'</span>';let nilai=b.tipe=='Barang'?Number(hpp)*Number(b.stok):0;if(b.tipe=='Barang'){totalNilaiTampil+=nilai;}return '<tr><td><span class="kode">'+b.kode+'</span></td><td><b>'+b.nama+'</b></td><td>'+b.kategori+'</td><td class="right"><span style="color:#cbd5e1">'+rp(hpp)+'</span></td><td class="right"><b style="color:#ff9d00">'+rp(b.harga)+'</b></td><td>'+stokHtml+'</td><td class="right"><b style="color:#2ecc71">'+(b.tipe=='Barang'?rp(nilai):'-')+'</b></td><td style="white-space:nowrap"><button class="btn blue" onclick="editMaster(\''+b.kode+'\')" title="Edit">✏️</button> <button class="btn red" onclick="hapusMaster(\''+b.kode+'\')" title="Hapus">🗑️</button></td></tr>';}).join('');}document.getElementById('totalAsetBawah').innerText=rp(totalNilaiTampil);let jasa=all.filter(x=>x.tipe=='Jasa').length;let barang=all.filter(x=>x.tipe=='Barang');let totalStok=barang.reduce((a,b)=>a+b.stok,0);let nilaiStok=barang.reduce((a,b)=>a+getHPP(b)*b.stok,0);let nilaiJual=barang.reduce((a,b)=>a+Number(b.harga||0)*Number(b.stok||0),0);let menipis=barang.filter(x=>x.stok>0&&x.stok<=5);let habis=barang.filter(x=>x.stok==0);document.getElementById('totalJasa').innerText=jasa+' jasa';document.getElementById('totalBarang').innerText=barang.length+' barang';document.getElementById('totalStok').innerText=totalStok+' pcs';document.getElementById('nilaiStok').innerText=rp(nilaiStok);document.getElementById('nilaiJual').innerText=rp(nilaiJual);document.getElementById('potensiUntung').innerText=rp(nilaiJual-nilaiStok);document.getElementById('countMenipis').innerText=menipis.length+' barang';document.getElementById('countHabis').innerText=habis.length+' barang';let lm=document.getElementById('listMenipis');if(menipis.length==0&&habis.length==0){lm.innerHTML='<span style="color:#2ecc71">✅ Aman beb!</span>';}else{let h='';habis.forEach(b=>{h+='❌ <b>'+b.kode+' - '+b.nama+'</b> HABIS!<br>';});menipis.forEach(b=>{h+='⚠️ <b>'+b.kode+' - '+b.nama+'</b> sisa '+b.stok+'<br>';});lm.innerHTML=h;}}
+function exportCSV(){let all=getMaster();if(!all.length){alert('Masih kosong beb!');return;}let csv='Kode,Nama,Kategori,HPP,Harga Jual,Stok,Nilai Stok (HPP x Stok)\n';all.forEach(b=>{csv+=b.kode+',"'+b.nama+'",'+b.kategori+','+getHPP(b)+','+b.harga+','+b.stok+','+(b.tipe=='Barang'?getHPP(b)*b.stok:0)+'\n';});let blob=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Master_Barang_PanJepun.csv';a.click();}
+function hapusSemuaMaster(){if(!confirm('Hapus SEMUA Master Barang beb?'))return;saveMaster([]);resetForm();render();}
+function cetakMaster(){
+let all=getMaster();let cari=(document.getElementById('cari').value||'').toLowerCase();let tipe=document.getElementById('filterTipe').value;let stokF=document.getElementById('filterStok').value;let katF=document.getElementById('filterKategori').value;let data=all;if(cari)data=data.filter(x=>(x.kode+' '+x.nama+' '+x.kategori).toLowerCase().includes(cari));if(tipe!='Semua')data=data.filter(x=>x.tipe==tipe);if(katF!='Semua')data=data.filter(x=>x.kategori==katF);if(stokF=='Ready')data=data.filter(x=>x.tipe=='Jasa'||x.stok>5);if(stokF=='Menipis')data=data.filter(x=>x.tipe=='Barang'&&x.stok>0&&x.stok<=5);if(stokF=='Habis')data=data.filter(x=>x.tipe=='Barang'&&x.stok==0);
+if(data.length==0){alert('Nggak ada data buat di print beb!');return;}
+let totalStok=data.filter(x=>x.tipe=='Barang').reduce((a,b)=>a+Number(b.stok||0),0);
+let totalNilai=data.filter(x=>x.tipe=='Barang').reduce((a,b)=>a+getHPP(b)*Number(b.stok||0),0);
+let totalJual=data.filter(x=>x.tipe=='Barang').reduce((a,b)=>a+Number(b.harga||0)*Number(b.stok||0),0);
+// PRINT BEB - TANPA GARIS SAMA SEKALI ANTARA DATA BEB! HANYA 2 GARIS: BAWAH HEADER + PENUTUP TOTAL BEB!
+let c='padding:6px 8px;border:none !important;border-bottom:none !important;';let ch='padding:6px 8px;text-align:left;font-weight:800;border:none !important;border-bottom:2px solid #000 !important;';let chR='padding:6px 8px;text-align:right;font-weight:800;border:none !important;border-bottom:2px solid #000 !important;';let chC='padding:6px 8px;text-align:center;font-weight:800;border:none !important;border-bottom:2px solid #000 !important;';
+let footC='padding:8px;border:none !important;border-top:2px solid #000 !important;border-bottom:2px solid #000 !important;';let footR='padding:8px;text-align:right;border:none !important;border-top:2px solid #000 !important;border-bottom:2px solid #000 !important;';let footCC='padding:8px;text-align:center;border:none !important;border-top:2px solid #000 !important;border-bottom:2px solid #000 !important;';
+let rows=data.map((b,i)=>{let hpp=getHPP(b);let stok=b.tipe=='Jasa'?'-':b.stok;let total=b.tipe=='Barang'?rpNota(hpp*Number(b.stok||0)):'-';return '<tr><td style="'+c+'text-align:center">'+(i+1)+'</td><td style="'+c+'"><b>'+b.kode+'</b></td><td style="'+c+'">'+b.nama+'</td><td style="'+c+'">'+b.kategori+'</td><td style="'+c+'text-align:right">'+rpNota(hpp)+'</td><td style="'+c+'text-align:right">'+rpNota(b.harga)+'</td><td style="'+c+'text-align:center">'+stok+'</td><td style="'+c+'text-align:right"><b>'+total+'</b></td></tr>'}).join('');
+document.getElementById('printArea').innerHTML='<div><h2 style="text-align:center;margin:0">PAN JEPUN - MASTER BARANG</h2><p style="text-align:center;margin:4px 0 10px">Tanggal Print : '+new Date().toLocaleDateString('id-ID')+' • Total Item : '+data.length+' • Filter : '+(katF!='Semua'?katF:tipe)+' • Cari : '+(document.getElementById('cari').value||'-')+'</p><table style="width:100%;border-collapse:collapse;border:none !important"><thead><tr><th style="'+chC+'width:30px">No</th><th style="'+ch+'">Kode BRG</th><th style="'+ch+'">Nama Barang</th><th style="'+ch+'">Kategori</th><th style="'+chR+'">HPP</th><th style="'+chR+'">Harga Jual</th><th style="'+chC+'">Stok</th><th style="'+chR+'">Total (HPP x Stok)</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="6" style="'+footC+'text-align:right"><b>TOTAL ASET STOK (HPP x JUMLAH)</b></td><td style="'+footCC+'"><b>'+totalStok+'</b></td><td style="'+footR+'"><b>'+rpNota(totalNilai)+'</b></td></tr></tfoot></table><p style="display:flex;justify-content:space-between;margin-top:10px"><span><b>Total Stok:</b> '+totalStok+' pcs &nbsp;|&nbsp; <b>Total Aset Stok (HPP x Jumlah):</b> Rp '+rpNota(totalNilai)+' &nbsp;|&nbsp; <b>Kalau Dijual Semua:</b> Rp '+rpNota(totalJual)+' &nbsp;|&nbsp; <b>Potensi Untung:</b> Rp '+rpNota(totalJual-totalNilai)+'</span></p><br><br><div style="display:flex;justify-content:space-between"><span>Dibuat Oleh:<br><br><br>( ________________ )</span><span>Disetujui Oleh (Owner):<br><br><br>( ________________ )</span></div></div>';
+window.print();
+}
+document.getElementById('fHPP').addEventListener('input',hitungMargin);
+document.getElementById('fHarga').addEventListener('input',hitungMargin);
+setTipe('Jasa');resetForm();renderKategoriDropdown('');render();
+</script>
+</body>
+</html>

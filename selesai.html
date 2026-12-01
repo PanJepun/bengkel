@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasir / Selesai - PAN JEPUN OSS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff;min-height:100vh}
+.main{padding:18px;max-width:1400px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{font-size:24px}.top p{font-size:12px;color:#9fb8c8;margin-top:2px}
+.btn{padding:8px 14px;border-radius:20px;border:none;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}.orange{background:#ff8a00;color:#fff}.dark{background:#12344a;color:#fff;border:1px solid #24455c}.green{background:#2ecc71;color:#fff}.blue{background:#2196f3;color:#fff}
+.wrap2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.panel{background:#12344a;border:1px solid #1e6a8a;border-radius:14px;padding:14px}
+.panel.selesai{border-color:#2ecc71}
+.judul{font-size:28px;font-weight:900;line-height:1.1;display:flex;align-items:center;gap:10px}
+.judul small{font-size:28px;font-weight:900}
+.total-judul{font-size:22px;font-weight:900;color:#ff9d00}
+input{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:10px 12px;border-radius:10px;outline:none;margin:12px 0;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#9fb8c8;padding:8px;border-bottom:1px solid #24455c;font-size:11px}td{padding:8px;border-bottom:1px solid #1e3a4f;vertical-align:middle}
+.pill{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}.pill-purple{background:#9b59b6;color:#fff}
+.aksi{display:flex;gap:6px;flex-wrap:wrap}.aksi button{padding:6px 10px;border-radius:20px;border:none;font-weight:800;font-size:11px;cursor:pointer;color:#fff}
+.foot{font-size:11px;color:#9fb8c8;text-align:center;margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+.modal.show{display:flex}
+.modal-box{background:#12344a;border:2px solid #2ecc71;border-radius:16px;padding:18px;width:100%;max-width:420px}
+.modal-box h2{font-size:20px;margin-bottom:4px}.modal-box p{font-size:12px;color:#9fb8c8;margin-bottom:12px}
+.pay-opt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pay-opt button{padding:14px 10px;border-radius:12px;border:2px solid #24455c;background:#0b1e2e;color:#fff;cursor:pointer;font-weight:900;font-size:14px}
+.pay-opt button.active{border-color:#2ecc71;background:#14532d}
+.modal-box label{font-size:12px;font-weight:800;color:#9fb8c8}
+.modal-box input{margin:6px 0 12px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+.info-credit{background:#0b1e2e;border:1px solid #9b59b6;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.6}
+.info-credit b{color:#fff}.info-credit span{color:#ff9d00}
+.btn-ganti{background:none;border:none;color:#9fb8c8;font-size:11px;cursor:pointer;text-decoration:underline;margin-bottom:12px;padding:0}
+.subcash-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.subcash-btn{padding:12px;border-radius:12px;border:2px solid #24455c;background:#0b1e2e;color:#fff;cursor:pointer;font-weight:800;font-size:13px}
+.subcash-btn.active{border-color:#2ecc71;background:#14532d}
+@media(max-width:900px){.wrap2{grid-template-columns:1fr}.judul{font-size:24px}.judul small{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div><h1>Kasir / Selesai</h1><p>Bayar & selesaikan WO beb! Kiri lagi dikerjain, kanan udah selesai beb!</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" style="background:#9b59b6;color:#fff" onclick="location.href='piutang.html'">💳 Piutang</button>
+<button class="btn dark" onclick="location.href='pettycash.html'">💰 Petty Cash</button>
+<button class="btn orange" onclick="location.href='dashboard.html'">+ Back 2 Dashboard</button>
+</div>
+</div>
+
+<div class="wrap2">
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<div class="judul">🔧 ON PROGRESS <small id="countProgress">(0 mobil)</small></div>
+<div class="total-judul" id="totalProgress">Total: Rp 0</div>
+</div>
+<input id="cariProgress" placeholder="🔍 Cari WO / nama / plat beb..." oninput="render()">
+<table><thead><tr><th>No WO</th><th>Nama</th><th>NOPOL</th><th style="text-align:right">Total</th><th>Aksi</th></tr></thead><tbody id="tbodyProgress"></tbody></table>
+<div class="foot">💡 Kiri = lagi dikerjain beb!</div>
+</div>
+
+<div class="panel selesai">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<div class="judul">✅ SELESAI - Siap Bayar <small id="countSelesai">(0 mobil)</small></div>
+<div class="total-judul" id="totalSelesai">Total: Rp 0</div>
+</div>
+<input id="cariSelesai" placeholder="🔍 Cari WO / nama / plat beb..." oninput="render()">
+<table><thead><tr><th>No WO</th><th>Nama</th><th>NOPOL</th><th style="text-align:right">Total</th><th>Aksi</th></tr></thead><tbody id="tbodySelesai"></tbody></table>
+<div class="foot">💡 Kanan = udah selesai, belum bayar beb! Klik 👁️ Detail beb!</div>
+</div>
+</div>
+
+<p style="text-align:center;color:#6b8a9e;font-size:11px;margin-top:12px">PAN JEPUN OSS • Sawan, Bali • Suksma beb! 🙏</p>
+</div>
+
+<div class="modal" id="modalBayar">
+<div class="modal-box">
+<h2 id="modalJudul">💰 Bayar WO</h2>
+<p id="modalSub">Pilih cara bayar beb!</p>
+<div class="pay-opt" id="payOpt">
+<button id="btnCash" onclick="pilihMetode('CASH')">💵 CASH</button>
+<button id="btnCredit" onclick="pilihMetode('CREDIT')">💳 CREDIT</button>
+</div>
+<!-- BARU BEB - PILIHAN CASH / QRIS / TRANSFER / KARTU BEB! -->
+<div id="boxPilihCash" style="display:none">
+<p style="font-size:12px;font-weight:800;color:#9fb8c8;margin-bottom:8px">Pilih metode nya beb:</p>
+<div class="subcash-grid">
+<button id="btnCashCash" class="subcash-btn" onclick="pilihSubCash('Cash')">💵 Cash</button>
+<button id="btnCashQris" class="subcash-btn" onclick="pilihSubCash('QRIS')">📱 QRIS</button>
+<button id="btnCashTransfer" class="subcash-btn" onclick="pilihSubCash('Transfer')">🏦 Transfer</button>
+<button id="btnCashKartu" class="subcash-btn" onclick="pilihSubCash('Kartu')">💳 Kartu / Debit</button>
+</div>
+</div>
+<div id="infoCredit" class="info-credit" style="display:none">
+<b>Nama:</b> <span id="infoNama">-</span><br>
+<b>NOPOL:</b> <span id="infoPlat">-</span>
+</div>
+<button id="btnGanti" class="btn-ganti" style="display:none" onclick="gantiMetode()">← Ganti Metode</button>
+<div id="boxCash" style="display:none">
+<label id="labelUangBayar">Uang Bayar beb (Rp):</label>
+<input type="number" id="inputUangBayar" placeholder="0" oninput="hitungKembalian()">
+<p id="infoMetodeTerpilih" style="font-size:12px;color:#ff9d00;font-weight:800;margin-bottom:6px"></p>
+<p id="infoKembalian" style="font-size:12px;color:#9fb8c8;margin-top:-6px;margin-bottom:10px"></p>
+</div>
+<div id="boxTempo" style="display:none">
+<label>Jatuh Tempo Credit beb:</label>
+<input type="date" id="inputTempo">
+<label>Catatan (opsional beb):</label>
+<input type="text" id="inputCatatan" placeholder="Contoh: Bayar akhir bulan / transfer...">
+</div>
+<div class="modal-btns">
+<button class="btn dark" onclick="tutupBayar()">Batal</button>
+<button class="btn green" onclick="konfirmasiBayar()">✅ Konfirmasi Bayar</button>
+</div>
+</div>
+</div>
+
+<script>
+let bayarNoWO=null;
+let metodeBayar='';
+let subCashSelesai='Cash';
+let totalBayarSelesai=0;
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+function getTrx(){return JSON.parse(localStorage.getItem('transaksiPanJepun')||'[]');}
+function saveTrx(trx){localStorage.setItem('transaksiPanJepun',JSON.stringify(trx));}
+function getPetty(){return JSON.parse(localStorage.getItem('pettyCashPanJepun')||'[]');}
+function savePetty(a){localStorage.setItem('pettyCashPanJepun',JSON.stringify(a));}
+function catatPettyCashPenjualan(wo, total, nama, plat, tanggalWO){
+  let pc=getPetty();
+  if(pc.find(x=>x.refWO==wo)) return;
+  pc.push({id:Date.now(), tanggal:tanggalWO||new Date().toISOString().slice(0,10), jenis:'Masuk', kategori:'Penjualan Cash', keterangan:'Penjualan Cash '+wo+' - '+(nama||'')+' ('+(plat||'')+') beb!', nominal:Number(total||0), metode:'Cash', oleh:'Kasir - Selesai', refWO:wo, sumber:'selesai'});
+  pc.sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)));
+  savePetty(pc);
+}
+function syncPettyCashDariTransaksi(){
+  let trx=getTrx();
+  let map={};
+  trx.forEach(x=>{
+    let s=String(x.status||'').toLowerCase();
+    if(s!='lunas') return;
+    if(String(x.metodeBayar||'').toLowerCase()!='cash') return;
+    let wo=(x.noWO||'').toUpperCase();
+    if(!map[wo]) map[wo]={wo:wo, total:0, nama:x.nama||'', plat:x.plat||'', tanggal:x.tanggal||''};
+    map[wo].total+=Number(x.total||0);
+  });
+  Object.values(map).forEach(o=>{ catatPettyCashPenjualan(o.wo, o.total, o.nama, o.plat, o.tanggal); });
+}
+function getStatusSelesai(x){
+  if(!x) return 'progress';
+  let s=String(x.status||'').toLowerCase();
+  if(s.includes('lunas')) return 'lunas';
+  if(s.includes('kredit')||s.includes('credit')) return 'kredit';
+  if(s.includes('selesai')||x.sudahSelesai) return 'selesai';
+  return 'progress';
+}
+function render(){
+let trx=getTrx();
+let cariP=(document.getElementById('cariProgress').value||'').toLowerCase();
+let cariS=(document.getElementById('cariSelesai').value||'').toLowerCase();
+let progress=trx.filter(x=>getStatusSelesai(x)=='progress');
+let selesai=trx.filter(x=>getStatusSelesai(x)=='selesai');
+function gabungPerWO(list){
+  let map={};
+  list.forEach(x=>{
+    let wo=(x.noWO||'-').toUpperCase();
+    if(!map[wo]) map[wo]={noWO:wo, nama:x.nama||'-', plat:x.plat||'-', mobil:x.mobil||'', total:0, items:[]};
+    map[wo].total+=Number(x.total||0);
+    map[wo].items.push(x);
+  });
+  return Object.values(map);
+}
+let pWO=gabungPerWO(progress);
+let sWO=gabungPerWO(selesai);
+let pFilter=pWO.filter(x=>(x.noWO+' '+x.nama+' '+x.plat).toLowerCase().includes(cariP));
+let sFilter=sWO.filter(x=>(x.noWO+' '+x.nama+' '+x.plat).toLowerCase().includes(cariS));
+document.getElementById('countProgress').innerText='('+pWO.length+' mobil)';
+document.getElementById('countSelesai').innerText='('+sWO.length+' mobil)';
+document.getElementById('totalProgress').innerText='Total: '+rp(pWO.reduce((a,b)=>a+Number(b.total||0),0));
+document.getElementById('totalSelesai').innerText='Total: '+rp(sWO.reduce((a,b)=>a+Number(b.total||0),0));
+let tp=document.getElementById('tbodyProgress');
+tp.innerHTML=pFilter.length==0?'<tr><td colspan="5" style="text-align:center;color:#8aa8bb;padding:18px">Nggak ada On Progress beb 🙂</td></tr>':pFilter.map(x=>'<tr><td><b style="color:#ff9d00">'+(x.noWO||'-')+'</b><br><span style="font-size:10px;color:#9fb8c8">'+(x.mobil||'')+' • '+(x.items?x.items.length:0)+' item</span></td><td><b>'+(x.nama||'-')+'</b></td><td><b style="background:#0b1e2e;border:1px solid #24455c;padding:4px 8px;border-radius:6px">'+(x.plat||'-')+'</b></td><td style="text-align:right"><b style="color:#ff9d00">'+rp(x.total)+'</b></td><td><div class="aksi"><button class="dark" style="background:#0b1e2e;border:1px solid #24455c" onclick="detailWO(\''+x.noWO+'\')">👁️</button><button class="green" onclick="tandaiSelesai(\''+x.noWO+'\')">✅ Selesai</button></div></td></tr>').join('');
+let ts=document.getElementById('tbodySelesai');
+ts.innerHTML=sFilter.length==0?'<tr><td colspan="5" style="text-align:center;color:#8aa8bb;padding:18px">Nggak ada yang Selesai beb 🙂</td></tr>':sFilter.map(x=>'<tr><td><b style="color:#ff9d00">'+(x.noWO||'-')+'</b><br><span style="font-size:10px;color:#9fb8c8">'+(x.mobil||'')+' • '+(x.items?x.items.length:0)+' item</span></td><td><b>'+(x.nama||'-')+'</b></td><td><b style="background:#0b1e2e;border:1px solid #24455c;padding:4px 8px;border-radius:6px">'+(x.plat||'-')+'</b></td><td style="text-align:right"><b style="color:#ff9d00">'+rp(x.total)+'</b></td><td><div class="aksi"><button class="dark" style="background:#0b1e2e;border:1px solid #24455c" onclick="detailWO(\''+x.noWO+'\')">👁️</button><button class="green" onclick="bayarWO(\''+x.noWO+'\')">💰 Bayar</button><button class="blue" onclick="cetakNota(\''+x.noWO+'\')">🧾</button></div></td></tr>').join('');
+}
+function detailWO(noWO){
+  let list=getTrx().filter(t=>(t.noWO||'').toUpperCase()==String(noWO).toUpperCase());
+  if(!list.length) return;
+  let x=list[0];
+  let total=list.reduce((a,b)=>a+Number(b.total||0),0);
+  let isi=list.map(i=>'- '+(i.namaPart||i.service||i.kode||'')+' x'+(i.qty||0)+' = '+rp(i.total)).join('\n');
+  alert('Detail '+noWO+' beb!\n\nCustomer: '+x.nama+'\nPlat: '+x.plat+'\nMobil: '+(x.mobil||'-')+'\nMekanik: '+(x.mekanik||'-')+'\n\n'+isi+'\n\nTotal: '+rp(total));
+}
+function tandaiSelesai(noWO){
+  let trx=getTrx();
+  let ada=false;
+  trx.forEach(t=>{
+    if((t.noWO||'').toUpperCase()==String(noWO).toUpperCase() && getStatusSelesai(t)=='progress'){ t.sudahSelesai=true; t.status='selesai'; ada=true; }
+  });
+  if(!ada) return;
+  saveTrx(trx);alert('WO '+noWO+' udah SELESAI beb! Pindah ke kanan beb! ✅');render();
+}
+function bayarWO(noWO){
+let list=getTrx().filter(t=>(t.noWO||'').toUpperCase()==String(noWO).toUpperCase());
+if(!list.length) return;
+let x=list[0];
+let total=list.reduce((a,b)=>a+Number(b.total||0),0);
+bayarNoWO=noWO;
+totalBayarSelesai=total;
+document.getElementById('payOpt').style.display='grid';
+document.getElementById('boxPilihCash').style.display='none';
+document.getElementById('infoCredit').style.display='none';
+document.getElementById('btnGanti').style.display='none';
+document.getElementById('boxTempo').style.display='none';
+document.getElementById('boxCash').style.display='none';
+document.getElementById('modalSub').innerText=x.nama+' - '+rp(total)+' beb! Pilih CASH / CREDIT beb!';
+document.getElementById('inputTempo').value='';
+document.getElementById('inputCatatan').value='';
+document.getElementById('inputUangBayar').value=total;
+document.getElementById('infoKembalian').innerText='Kembalian: Rp 0 beb!';
+document.getElementById('infoMetodeTerpilih').innerText='';
+document.getElementById('infoNama').innerText=x.nama||'-';
+document.getElementById('infoPlat').innerText=x.plat||'-';
+document.getElementById('modalJudul').innerText='💰 Bayar '+noWO;
+document.getElementById('modalBayar').classList.add('show');
+metodeBayar='';subCashSelesai='Cash';
+document.getElementById('btnCash').classList.remove('active');document.getElementById('btnCredit').classList.remove('active');
+['btnCashCash','btnCashQris','btnCashTransfer','btnCashKartu'].forEach(id=>{let e=document.getElementById(id);if(e) e.classList.remove('active');});
+}
+function pilihMetode(m){
+metodeBayar=m;
+document.getElementById('btnCash').classList.toggle('active',m=='CASH');
+document.getElementById('btnCredit').classList.toggle('active',m=='CREDIT');
+if(m=='CREDIT'){
+document.getElementById('payOpt').style.display='none';
+document.getElementById('boxPilihCash').style.display='none';
+document.getElementById('infoCredit').style.display='block';
+document.getElementById('btnGanti').style.display='block';
+document.getElementById('boxTempo').style.display='block';
+document.getElementById('boxCash').style.display='none';
+document.getElementById('modalSub').innerText='CREDIT beb! Cek Nama + NOPOL nya beb!';
+}else{
+document.getElementById('payOpt').style.display='none';
+document.getElementById('boxPilihCash').style.display='block';
+document.getElementById('infoCredit').style.display='none';
+document.getElementById('btnGanti').style.display='block';
+document.getElementById('boxTempo').style.display='none';
+document.getElementById('boxCash').style.display='none';
+document.getElementById('modalSub').innerText='CASH beb! Pilih Cash / QRIS / Transfer / Kartu beb!';
+}
+}
+function pilihSubCash(sub){
+  subCashSelesai=sub;
+  ['btnCashCash','btnCashQris','btnCashTransfer','btnCashKartu'].forEach(id=>{let e=document.getElementById(id);if(e) e.classList.remove('active');});
+  let idMap={Cash:'btnCashCash',QRIS:'btnCashQris',Transfer:'btnCashTransfer',Kartu:'btnCashKartu'};
+  let el=document.getElementById(idMap[sub]);
+  if(el) el.classList.add('active');
+  document.getElementById('boxCash').style.display='block';
+  document.getElementById('infoMetodeTerpilih').innerText='Metode: '+sub+' beb!';
+  if(sub=='QRIS' || sub=='Transfer' || sub=='Kartu'){
+    document.getElementById('labelUangBayar').innerText='Nominal '+sub+' beb (Rp):';
+  }else{
+    document.getElementById('labelUangBayar').innerText='Uang Bayar Cash beb (Rp):';
+  }
+  document.getElementById('inputUangBayar').value=totalBayarSelesai;
+  hitungKembalian();
+}
+function hitungKembalian(){
+  let bayar=Number(document.getElementById('inputUangBayar').value||0);
+  if(subCashSelesai=='QRIS' || subCashSelesai=='Transfer' || subCashSelesai=='Kartu'){
+    document.getElementById('infoKembalian').innerText='Nominal '+subCashSelesai+' = '+rp(bayar)+' beb, nggak ada kembalian beb!';
+    document.getElementById('infoKembalian').style.color='#2ecc71';
+    return;
+  }
+  let kembali=bayar-totalBayarSelesai;
+  document.getElementById('infoKembalian').innerText = kembali<0 ? 'Kurang: '+rp(Math.abs(kembali))+' beb! Uang nya kurang beb!' : 'Kembalian: '+rp(kembali)+' beb!';
+  document.getElementById('infoKembalian').style.color = kembali<0 ? '#ff4444' : '#2ecc71';
+}
+function gantiMetode(){
+document.getElementById('payOpt').style.display='grid';
+document.getElementById('boxPilihCash').style.display='none';
+document.getElementById('infoCredit').style.display='none';
+document.getElementById('btnGanti').style.display='none';
+document.getElementById('boxTempo').style.display='none';
+document.getElementById('boxCash').style.display='none';
+document.getElementById('modalSub').innerText='Pilih lagi beb!';
+}
+function tutupBayar(){document.getElementById('modalBayar').classList.remove('show');bayarNoWO=null;}
+function konfirmasiBayar(){
+if(!bayarNoWO) return;
+if(!metodeBayar){alert('Pilih dulu CASH / CREDIT beb!');return;}
+let trx=getTrx();
+let list=trx.filter(t=>(t.noWO||'').toUpperCase()==String(bayarNoWO).toUpperCase());
+if(!list.length) return;
+let total=totalBayarSelesai||list.reduce((a,b)=>a+Number(b.total||0),0);
+let first=list[0];
+let tempo=document.getElementById('inputTempo').value;
+let catatan=document.getElementById('inputCatatan').value;
+if(metodeBayar=='CREDIT' && !tempo){alert('Isi dulu Jatuh Tempo nya beb! 📅');return;}
+if(metodeBayar=='CREDIT'){
+  trx.forEach(t=>{
+    if((t.noWO||'').toUpperCase()==String(bayarNoWO).toUpperCase()){
+      t.metodeBayar='CREDIT'; t.catatanBayar=catatan||'';
+      t.status='kredit'; t.sudahSelesai=true; t.jatuhTempo=tempo;
+      t.jumlahBayar=Number(t.total||0); t.totalWO=total;
+    }
+  });
+  saveTrx(trx);tutupBayar();alert('Masuk PIUTANG beb! 💳 Jatuh tempo: '+tempo+' beb! Udah ilang dari sini beb! Cek di Piutang beb!');render();
+  return;
+}
+// CASH beb - ada 4 pilihan beb!
+if(!subCashSelesai){alert('Pilih dulu Cash / QRIS / Transfer / Kartu beb!');return;}
+let bayar=Number(document.getElementById('inputUangBayar').value||0);
+if(bayar<total){alert('Uang / nominal nya kurang beb! Total '+rp(total)+', bayar '+rp(bayar)+' beb!');return;}
+let kembali = (subCashSelesai=='Cash') ? bayar-total : 0;
+let metodeSimpan = subCashSelesai=='Kartu' ? 'Debit' : subCashSelesai;
+trx.forEach((t, idx)=>{
+  if((t.noWO||'').toUpperCase()==String(bayarNoWO).toUpperCase()){
+    t.metodeBayar=metodeSimpan; t.catatanBayar=catatan||'';
+    t.status='lunas'; t.sudahSelesai=true; t.statusBayar='Lunas';
+    t.tanggalLunas=new Date().toISOString(); t.tanggalBayar=new Date().toLocaleDateString('id-ID');
+    t.jamBayar=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+    t.jatuhTempo=''; t.jumlahBayar=Number(t.total||0); t.totalWO=total; t.totalBayarWO=bayar;
+    t.kembalian=kembali;
+  }
+});
+saveTrx(trx);
+// CUMA CASH YANG MASUK PETTY CASH BEB! QRIS / TRANSFER / DEBIT NGGAK BEB!
+if(metodeSimpan=='Cash'){
+  catatPettyCashPenjualan(bayarNoWO, total, first.nama, first.plat, first.tanggal);
+}
+tutupBayar();alert('WO '+bayarNoWO+' LUNAS '+subCashSelesai.toUpperCase()+' beb! 💰 Total: '+rp(total)+(subCashSelesai=='Cash'?' Kembalian: '+rp(kembali)+' \nMasuk Petty Cash beb!':'')+'\nSuksma! 🙏');render();
+}
+function cetakNota(noWO){detailWO(noWO);}
+syncPettyCashDariTransaksi();
+render();
+</script>
+</body>
+</html>

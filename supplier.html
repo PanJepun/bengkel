@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Supplier</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff}.main{padding:10px;max-width:1100px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:10px}
+.box{background:#12344a;border-radius:12px;padding:12px}.box h3{font-size:14px;margin-bottom:8px}
+input{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:8px;border-radius:8px;margin-bottom:8px;font-size:12px}
+.btn{padding:7px 12px;border-radius:20px;border:none;font-weight:700;cursor:pointer;color:#fff;font-size:11px}.green{background:#2ecc71}.red{background:#ff4444}.blue{background:#2196f3}.orange{background:#ff8a00}.dark{background:#0b1e2e;border:1px solid #24455c}
+table{width:100%;border-collapse:collapse;font-size:12px}th{ text-align:left;padding:8px;color:#9fb8c8;border-bottom:1px solid #24455c}td{padding:8px;border-bottom:1px solid #1e3a4f}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top"><div style="display:flex;gap:10px;align-items:center"><button class="btn orange" onclick="location.href='dashboard.html'">← 🏠 Dashboard</button><div><h2>🏭 Supplier</h2><p style="font-size:11px;color:#9fb8c8">Data supplier buat Pembelian beb!</p></div></div><div style="display:flex;gap:6px"><button class="btn dark" onclick="location.href='master.html'">📦 Master</button><button class="btn dark" onclick="location.href='mstrbg.html'">📦 Barang</button><button class="btn dark" onclick="location.href='customer.html'">👤 Customer</button><button class="btn dark" onclick="location.href='pembelian.html'">📥 Pembelian</button></div></div>
+<div class="grid">
+<div class="box"><h3>📝 Form Supplier</h3>
+<input id="fNama" placeholder="Nama Supplier beb - ex: Toko Jaya Motor">
+<input id="fTelp" placeholder="No HP / Telp beb">
+<input id="fAlamat" placeholder="Alamat beb">
+<input id="fCatatan" placeholder="Catatan beb - ex: Langganan oli">
+<button id="btnSimpan" class="btn green" style="width:100%;padding:10px" onclick="simpan()">✅ Simpan Supplier</button>
+<button id="btnBatal" class="btn red" style="display:none;width:100%;padding:8px;margin-top:6px" onclick="resetForm()">✕ Batal Edit</button>
+</div>
+<div class="box"><h3>Daftar Supplier <span id="jml" style="color:#ff9d00"></span></h3>
+<input id="cari" placeholder="🔍 Cari supplier beb..." oninput="render()">
+<table><thead><tr><th>Nama</th><th>Telp</th><th>Alamat</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table>
+</div>
+</div>
+</div>
+<script>
+let editId=null;
+function getS(){return JSON.parse(localStorage.getItem('supplierPanJepun')||'[]');}
+function saveS(a){localStorage.setItem('supplierPanJepun',JSON.stringify(a));}
+function resetForm(){editId=null;document.getElementById('fNama').value='';document.getElementById('fTelp').value='';document.getElementById('fAlamat').value='';document.getElementById('fCatatan').value='';document.getElementById('btnSimpan').innerText='✅ Simpan Supplier';document.getElementById('btnBatal').style.display='none';}
+function simpan(){
+  let nama=document.getElementById('fNama').value.trim();let telp=document.getElementById('fTelp').value.trim();let alamat=document.getElementById('fAlamat').value.trim();let catatan=document.getElementById('fCatatan').value.trim();
+  if(!nama){alert('Isi Nama Supplier dulu beb!');return;}
+  let arr=getS();
+  if(editId){let i=arr.findIndex(x=>x.id==editId);arr[i]={id:editId,nama,telp,alamat,catatan};}
+  else{arr.push({id:Date.now(),nama,telp,alamat,catatan});}
+  saveS(arr);resetForm();render();
+}
+function edit(id){let t=getS().find(x=>x.id==id);if(!t)return;editId=id;document.getElementById('fNama').value=t.nama;document.getElementById('fTelp').value=t.telp||'';document.getElementById('fAlamat').value=t.alamat||'';document.getElementById('fCatatan').value=t.catatan||'';document.getElementById('btnSimpan').innerText='✅ Update Supplier';document.getElementById('btnBatal').style.display='block';}
+function hapus(id){let t=getS().find(x=>x.id==id);if(!confirm('Hapus supplier '+t.nama+' beb?'))return;saveS(getS().filter(x=>x.id!=id));if(editId==id)resetForm();render();}
+function render(){
+  let cari=(document.getElementById('cari').value||'').toLowerCase();let data=getS();if(cari)data=data.filter(x=>(x.nama+' '+x.telp+' '+x.alamat).toLowerCase().includes(cari));
+  document.getElementById('jml').innerText='('+data.length+')';
+  document.getElementById('tbody').innerHTML=data.length?data.map(t=>'<tr><td><b>'+t.nama+'</b><br><small style="color:#9fb8c8">'+(t.catatan||'')+'</small></td><td>'+(t.telp||'-')+'</td><td>'+(t.alamat||'-')+'</td><td style="white-space:nowrap"><button class="btn blue" onclick="edit('+t.id+')">✏️</button> <button class="btn red" onclick="hapus('+t.id+')">🗑️</button></td></tr>').join(''):'<tr><td colspan="4" style="text-align:center;padding:30px;color:#8aa8bb">Belum ada supplier beb!</td></tr>';
+}
+render();
+</script>
+</body>
+</html>

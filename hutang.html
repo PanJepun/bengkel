@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Hutang Supplier</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff}
+.main{padding:10px;max-width:1400px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}.top h2{font-size:18px}.top p{font-size:11px;color:#9fb8c8}
+.btn{padding:6px 12px;border-radius:20px;border:none;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}.green{background:#2ecc71;color:#fff}.orange{background:#ff8a00;color:#fff}.dark{background:#12344a;color:#fff;border:1px solid #24455c}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:8px 10px;border-radius:8px;outline:none;font-size:12px}
+label{font-size:11px;color:#9fb8c8;display:block;margin:6px 0 3px}
+.box{background:#12344a;border-radius:12px;padding:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#0e2a3d;border:1px solid #24455c;border-radius:10px;padding:10px}.card small{font-size:10px;color:#9fb8c8}.card b{font-size:16px;display:block;margin-top:2px}
+.table-wrap{overflow:auto;border-radius:8px;border:1px solid #24455c;max-height:520px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:1000px}
+thead th{position:sticky;top:0;background:#0a2536;padding:8px;text-align:left;font-size:11px;color:#9fb8c8;white-space:nowrap}tbody td{padding:8px;border-bottom:1px solid #1e3a4f}tbody tr:hover{background:#1a4a6b}
+.pill{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}.pill-red{background:#ff4444;color:#fff}.pill-green{background:#2ecc71;color:#fff}.pill-orange{background:#ff8a00;color:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:99;padding:10px}.modal.open{display:flex}.modal-in{background:#12344a;border-radius:12px;padding:14px;width:100%;max-width:460px;max-height:90vh;overflow:auto}
+@media(max-width:900px){.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div style="display:flex;align-items:center;gap:12px"><button onclick="location.href='dashboard.html'" style="background:#ff8a00;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;font-size:12px">← 🏠 Dashboard</button><div><h2>💳 Hutang - Ke Supplier</h2><p>Hutang dari Pembelian Kredit beb! Bayar sebagian bisa beb!</p></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn dark" onclick="location.href='pembelian.html'">📥 Pembelian</button><button class="btn dark" onclick="location.href='piutang.html'">💰 Piutang</button><button class="btn orange" onclick="bukaTambah()">+ Tambah Hutang</button></div>
+</div>
+
+<div class="grid4">
+<div class="card"><small>💳 TOTAL HUTANG</small><b id="cTotal" style="color:#ff4444">Rp 0</b><small id="cTotalSub">0 hutang beb!</small></div>
+<div class="card"><small>✅ SUDAH DIBAYAR</small><b id="cBayar" style="color:#2ecc71">Rp 0</b><small>Total yang udah dibayar beb!</small></div>
+<div class="card"><small>⏳ SISA BELUM LUNAS</small><b id="cSisa" style="color:#ff9d00">Rp 0</b><small id="cSisaSub">0 belum lunas beb!</small></div>
+<div class="card"><small>⚠️ JATUH TEMPO</small><b id="cJatuh" style="color:#ff4444">0</b><small>Udah lewat tanggal beb!</small></div>
+</div>
+
+<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+<input id="cari" placeholder="🔍 Cari no nota / supplier / keterangan beb..." oninput="render()" style="flex:2;min-width:220px">
+<select id="filterStatus" onchange="render()" style="flex:1;min-width:150px"><option value="">-- Semua Status --</option><option value="belum">⏳ Belum Lunas</option><option value="lunas">✅ Lunas</option><option value="jatuh">⚠️ Jatuh Tempo</option></select>
+<button class="btn dark" onclick="syncDariPembelian()">🔄 Sync dari Pembelian</button>
+</div>
+
+<div class="box">
+<h3 style="margin-bottom:6px">Daftar Hutang <span id="jml" style="color:#2ecc71;font-size:12px"></span></h3>
+<div class="table-wrap"><table><thead><tr><th>No Nota</th><th>Supplier</th><th>Tanggal</th><th>Jatuh Tempo</th><th style="text-align:right">Total</th><th style="text-align:right">Dibayar</th><th style="text-align:right">Sisa</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p style="font-size:11px;color:#9fb8c8;margin-top:8px">💡 Hutang auto masuk dari Pembelian yang pilih <b style="color:#ff9d00">Kredit / Belum Lunas</b> beb! Kalau Pembelian Cash beb, nggak masuk sini beb!</p>
+</div>
+<p style="text-align:center;color:#6b8a9e;font-size:11px;margin-top:8px">PAN JEPUN OSS • Sawan, Bali • Suksma beb! 🙏</p>
+</div>
+
+<!-- MODAL TAMBAH / BAYAR BEB -->
+<div class="modal" id="modal"><div class="modal-in">
+<h3 id="modalJudul">+ Tambah Hutang</h3>
+<div id="formTambah">
+<label>No Nota / No Pembelian</label><input id="fNo" placeholder="PB-001">
+<label>Supplier</label><input id="fSupplier" placeholder="Nama Supplier / Toko">
+<label>Tanggal Hutang</label><input id="fTanggal" type="date">
+<label>Jatuh Tempo</label><input id="fJatuh" type="date">
+<label>Total Hutang (Rp)</label><input id="fTotal" type="number" placeholder="0">
+<label>Sudah Dibayar (Rp) - boleh 0 beb!</label><input id="fBayar" type="number" placeholder="0" value="0">
+<label>Keterangan</label><input id="fKet" placeholder="Contoh: Beli oli 10 botol kredit">
+</div>
+<div id="formBayar" style="display:none">
+<label>Bayar Berapa Beb? (Rp)</label><input id="bNominal" type="number" placeholder="0">
+<p id="bInfo" style="font-size:11px;color:#9fb8c8;margin-top:6px"></p>
+<label>Tanggal Bayar</label><input id="bTanggal" type="date">
+</div>
+<div style="display:flex;gap:6px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap">
+<button class="btn dark" onclick="tutupModal()">Batal</button>
+<button class="btn green" id="btnSimpan" onclick="simpan()">💾 Simpan</button>
+</div>
+</div></div>
+
+<script>
+function getHutang(){return JSON.parse(localStorage.getItem('hutangPanJepun')||'[]');}
+function setHutang(a){localStorage.setItem('hutangPanJepun',JSON.stringify(a));}
+function getPembelian(){return JSON.parse(localStorage.getItem('pembelianPanJepun')||'[]');}
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+let editId=null; let mode='tambah'; let bayarId=null;
+function todayStr(){return new Date().toISOString().slice(0,10);}
+
+// SYNC BEB - Ambil dari Pembelian yang Kredit / Belum Lunas beb!
+function syncDariPembelian(){
+  let hutang=getHutang(); let beli=getPembelian(); let baru=0;
+  beli.forEach(b=>{
+    let isKredit = (b.pembayaran=='Kredit' || b.status=='Kredit' || b.metode=='Kredit' || b.belumLunas || b.status=='belum lunas' || b.status=='belum');
+    let no = b.noBeli||b.noNota||b.no||'PB-'+b.id;
+    // Kalau udah ada beb, skip beb, biar nggak double beb!
+    if(hutang.find(h=>h.noBeli==no || h.refNo==no)) return;
+    if(!isKredit) return;
+    let total=Number(b.total||b.nilai||0); let bayar=Number(b.dibayar||b.bayar||0);
+    if(total<=0) return;
+    hutang.push({id:Date.now()+Math.floor(Math.random()*1000), noBeli:no, refNo:no, supplier:b.supplier||b.namaSupplier||'-', nama:b.supplier||b.namaSupplier||'-', tanggal:b.tanggal||todayStr(), jatuhTempo:b.jatuhTempo||b.tanggal||todayStr(), total:total, dibayar:bayar, sisa:total-bayar, status:(total-bayar<=0?'lunas':'belum'), keterangan:b.keterangan||'Dari Pembelian Kredit beb!'});
+    baru++;
+  });
+  setHutang(hutang); render();
+  if(baru>0) alert('Ke-sync '+baru+' hutang baru dari Pembelian beb! ✅');
+  else alert('Udah sinkron beb! Nggak ada hutang baru beb!');
+}
+function render(){
+  let data=getHutang().slice().sort((a,b)=>String(b.tanggal||'').localeCompare(String(a.tanggal||'')));
+  let cari=(document.getElementById('cari').value||'').toLowerCase();
+  let f=document.getElementById('filterStatus').value;
+  let today=todayStr();
+  if(f=='belum') data=data.filter(x=>x.status!='lunas');
+  if(f=='lunas') data=data.filter(x=>x.status=='lunas');
+  if(f=='jatuh') data=data.filter(x=>x.status!='lunas' && x.jatuhTempo && x.jatuhTempo<=today);
+  if(cari) data=data.filter(x=>((x.noBeli||'')+' '+(x.supplier||'')+' '+(x.keterangan||'')).toLowerCase().includes(cari));
+  let all=getHutang();
+  let total=all.reduce((a,b)=>a+Number(b.total||0),0);
+  let bayar=all.reduce((a,b)=>a+Number(b.dibayar||0),0);
+  let sisa=all.reduce((a,b)=>a+Number(b.sisa||0),0);
+  let belum=all.filter(x=>x.status!='lunas');
+  let jatuh=belum.filter(x=>x.jatuhTempo && x.jatuhTempo<=today);
+  document.getElementById('cTotal').innerText=rp(total);
+  document.getElementById('cTotalSub').innerText=all.length+' hutang beb!';
+  document.getElementById('cBayar').innerText=rp(bayar);
+  document.getElementById('cSisa').innerText=rp(belum.reduce((a,b)=>a+Number(b.sisa||0),0));
+  document.getElementById('cSisaSub').innerText=belum.length+' belum lunas beb!';
+  document.getElementById('cJatuh').innerText=jatuh.length;
+  document.getElementById('jml').innerText='('+data.length+' hutang)';
+  let tb=document.getElementById('tbody');
+  if(data.length==0){tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:30px;color:#8aa8bb">Belum ada hutang beb!<br>Klik + Tambah Hutang / Sync dari Pembelian beb!</td></tr>';return;}
+  tb.innerHTML=data.map(h=>{
+    let isJatuh = h.status!='lunas' && h.jatuhTempo && h.jatuhTempo<=today;
+    let st = h.status=='lunas' ? '<span class="pill pill-green">✅ LUNAS</span>' : (isJatuh ? '<span class="pill pill-red">⚠️ JATUH TEMPO</span>' : '<span class="pill pill-orange">⏳ BELUM LUNAS</span>');
+    return '<tr><td><b style="color:#ff9d00">'+(h.noBeli||'-')+'</b><br><span style="color:#9fb8c8;font-size:10px">'+(h.keterangan||'')+'</span></td><td><b>'+(h.supplier||'-')+'</b></td><td style="white-space:nowrap">'+(h.tanggal||'-')+'</td><td style="white-space:nowrap;'+(isJatuh?'color:#ff4444;font-weight:800':'')+'">'+(h.jatuhTempo||'-')+'</td><td style="text-align:right"><b>'+rp(h.total)+'</b></td><td style="text-align:right;color:#2ecc71">'+rp(h.dibayar)+'</td><td style="text-align:right;color:#ff4444;font-weight:800">'+rp(h.sisa)+'</td><td>'+st+'</td><td style="white-space:nowrap"><button class="btn green" style="padding:4px 8px" onclick="bukaBayar('+h.id+')">💰 Bayar</button> <button class="btn blue" style="padding:4px 8px" onclick="lunasin('+h.id+')">✅ Lunas</button> <button class="btn red" style="padding:4px 8px" onclick="hapus('+h.id+')">🗑️</button></td></tr>';
+  }).join('');
+}
+function bukaTambah(){mode='tambah';editId=null;document.getElementById('modalJudul').innerText='+ Tambah Hutang';document.getElementById('formTambah').style.display='block';document.getElementById('formBayar').style.display='none';document.getElementById('btnSimpan').innerText='💾 Simpan';document.getElementById('fTanggal').value=todayStr();document.getElementById('fJatuh').value=todayStr();document.getElementById('fNo').value='';document.getElementById('fSupplier').value='';document.getElementById('fTotal').value='';document.getElementById('fBayar').value=0;document.getElementById('fKet').value='';document.getElementById('modal').classList.add('open');}
+function bukaBayar(id){mode='bayar';bayarId=id;let h=getHutang().find(x=>x.id==id);if(!h) return;document.getElementById('modalJudul').innerText='💰 Bayar Hutang - '+(h.noBeli||'');document.getElementById('formTambah').style.display='none';document.getElementById('formBayar').style.display='block';document.getElementById('btnSimpan').innerText='💰 Simpan Pembayaran';document.getElementById('bNominal').value='';document.getElementById('bTanggal').value=todayStr();document.getElementById('bInfo').innerText='Sisa hutang: '+rp(h.sisa)+' • Supplier: '+(h.supplier||'-')+' • Total: '+rp(h.total);document.getElementById('modal').classList.add('open');}
+function tutupModal(){document.getElementById('modal').classList.remove('open');}
+function simpan(){
+  if(mode=='bayar'){
+    let nom=Number(document.getElementById('bNominal').value||0);if(nom<=0){alert('Isi nominal bayar dulu beb!');return;}
+    let arr=getHutang();let h=arr.find(x=>x.id==bayarId);if(!h) return;
+    if(nom>Number(h.sisa||0)){if(!confirm('Bayar nya lebih gede dari sisa beb ('+rp(h.sisa)+')! Tetep lanjut beb?')) return; nom=Number(h.sisa||0);}
+    h.dibayar=Number(h.dibayar||0)+nom; h.sisa=Number(h.total||0)-Number(h.dibayar||0); if(h.sisa<=0){h.sisa=0;h.status='lunas';}
+    setHutang(arr);tutupModal();render();alert('Bayar '+rp(nom)+' tersimpan beb! ✅\nSisa hutang: '+rp(h.sisa));return;
+  }
+  let no=document.getElementById('fNo').value.trim()||('PB-'+Date.now());
+  let sup=document.getElementById('fSupplier').value.trim();if(!sup){alert('Isi supplier dulu beb!');return;}
+  let total=Number(document.getElementById('fTotal').value||0);if(total<=0){alert('Isi total hutang dulu beb!');return;}
+  let bayar=Number(document.getElementById('fBayar').value||0);
+  let arr=getHutang();
+  arr.push({id:Date.now(), noBeli:no, refNo:no, supplier:sup, nama:sup, tanggal:document.getElementById('fTanggal').value||todayStr(), jatuhTempo:document.getElementById('fJatuh').value||todayStr(), total:total, dibayar:bayar, sisa:Math.max(0,total-bayar), status:(total-bayar<=0?'lunas':'belum'), keterangan:document.getElementById('fKet').value||'Hutang manual beb!'});
+  setHutang(arr);tutupModal();render();alert('Hutang tersimpan beb! ✅');
+}
+function lunasin(id){if(!confirm('Lunasin hutang ini beb?')) return;let arr=getHutang();let h=arr.find(x=>x.id==id);if(!h) return;h.dibayar=h.total;h.sisa=0;h.status='lunas';setHutang(arr);render();}
+function hapus(id){if(!confirm('Hapus hutang ini beb?')) return;setHutang(getHutang().filter(x=>x.id!=id));render();}
+// Auto sync sekali kalau hutang masih kosong beb, biar langsung keisi beb!
+if(getHutang().length==0){syncDariPembelian();}
+render();
+</script>
+</body>
+</html>

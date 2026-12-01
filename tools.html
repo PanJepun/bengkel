@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools - PAN JEPUN OSS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:230px;background:#0a2536;padding:10px 8px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.logo .ico{width:38px;height:38px;background:#ff8a00;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.logo b{font-size:14px;line-height:1.1;display:block}.logo span{font-size:10px;color:#9fb8c8}
+.menu-btn{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:none;color:#cbd5e1;padding:7px 10px;border-radius:8px;cursor:pointer;text-align:left;font-size:12.5px;margin-bottom:2px}
+.menu-btn:hover{background:#12344a;color:#fff}
+.menu-btn.active{background:#ff8a00;color:#fff;font-weight:800}
+.menu-btn.active span{color:#fff}
+.menu-btn span{color:#9fb8c8;font-size:10.5px}
+.side-title{font-size:10px;color:#6b8a9e;letter-spacing:1px;margin:10px 0 5px;padding:0 10px}
+.main{flex:1;padding:12px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.top h1{font-size:22px;line-height:1}.top p{font-size:11px;color:#9fb8c8;margin-top:2px}
+.btn{padding:7px 12px;border-radius:20px;border:none;font-weight:800;font-size:11.5px;cursor:pointer;white-space:nowrap}.orange{background:#ff8a00;color:#fff}.dark{background:#12344a;color:#fff;border:1px solid #24455c}.green{background:#2ecc71;color:#fff}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}.purple{background:#9b59b6;color:#fff}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.card{background:#12344a;border-radius:12px;padding:12px}
+.card h3{font-size:11px;color:#9fb8c8;margin-bottom:5px;font-weight:700}
+.big{font-size:23px;font-weight:900;line-height:1.1}.small{font-size:10.5px;color:#9fb8c8;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#9fb8c8;padding:6px;border-bottom:1px solid #24455c;font-size:11px}td{padding:6px;border-bottom:1px solid #1e3a4f}
+.pill{padding:2px 7px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}.pill-green{background:#2ecc71;color:#fff}.pill-orange{background:#ff8a00;color:#fff}.pill-red{background:#ff4444;color:#fff}.pill-blue{background:#2196f3;color:#fff}
+.menu-group{margin-bottom:2px}
+.menu-group-head{display:flex;align-items:center;gap:8px;width:100%;background:#12344a;border:none;color:#fff;padding:7px 10px;border-radius:8px;cursor:pointer;text-align:left;font-size:12.5px;font-weight:700}
+.menu-group-head:hover{background:#1a4a6b}
+.menu-group-head span{color:#9fb8c8;font-size:10.5px}
+.menu-group-head .arrow{margin-left:auto;font-size:10px;transition:transform .2s}
+.menu-group.collapsed .arrow{transform:rotate(-90deg)}
+.menu-sub{margin:2px 0 2px 10px;border-left:2px solid #24455c;padding-left:6px;display:flex;flex-direction:column;gap:1px}
+.menu-group.collapsed .menu-sub{display:none}
+.menu-sub .menu-btn{font-size:12px;padding:6px 8px}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:7px 10px;border-radius:8px;outline:none;font-size:12px}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:8px}.frow label{flex:0 0 110px;font-size:11px;color:#9fb8c8;white-space:nowrap}.frow input,.frow select{flex:1}
+@media(max-width:900px){.sidebar{display:none}.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<div class="sidebar">
+<div class="logo"><div class="ico">🔧</div><div><b>PAN JEPUN OSS</b><span>Bengkel Mobil<br>Sawan, Bali</span></div></div>
+<div class="side-title">MENU UTAMA</div>
+<button class="menu-btn" onclick="location.href='dashboard.html'">🏠 Dashboard <span>• Ringkasan</span></button>
+<button class="menu-btn" onclick="location.href='transaksi.html'">💰 Transaksi <span>• WO Service</span></button>
+<button class="menu-btn" onclick="location.href='wl.html'">📅 Waiting List <span>• Antrean</span></button>
+<button class="menu-btn" onclick="location.href='booking.html'">📅 Booking <span>• Janji Service</span></button>
+<button class="menu-btn" onclick="location.href='pembelian.html'">🛒 Pembelian <span>• Stok Masuk</span></button>
+<div class="menu-group" id="groupMaster">
+<button class="menu-group-head" onclick="toggleMaster()">📦 MASTER <span>• Barang / Sup / Cus</span><span class="arrow">▼</span></button>
+<div class="menu-sub">
+<button class="menu-btn" onclick="location.href='master.html'">📂 Semua Master <span>• Hub Master</span></button>
+<button class="menu-btn" onclick="location.href='mstrbg.html'">📦 Master Barang <span>• Jasa + Barang</span></button>
+<button class="menu-btn" onclick="location.href='supplier.html'">🏭 Supplier <span>• Toko / Supplier</span></button>
+<button class="menu-btn" onclick="location.href='customer.html'">👤 Customer <span>• Pelanggan</span></button>
+</div>
+</div>
+<button class="menu-btn" onclick="location.href='kartu.html'">📋 Kartu Stok <span>• Mutasi Stok</span></button>
+<div class="side-title">KEUANGAN</div>
+<button class="menu-btn" onclick="location.href='pettycash.html'">💰 Petty Cash <span>• Petty Cash</span></button>
+<button class="menu-btn" onclick="location.href='selesai.html'">✅ Kasir <span>• Bayar / Lunas</span></button>
+<button class="menu-btn" onclick="location.href='hutang.html'">💳 Hutang <span>• Ke Supplier</span></button>
+<button class="menu-btn" onclick="location.href='piutang.html'">💰 Piutang <span>• Dari Customer</span></button>
+<button class="menu-btn" onclick="location.href='laporan.html'">📊 Laporan <span>• Omset / Laba</span></button>
+<button class="menu-btn" onclick="location.href='rekap.html'">🧾 Rekap <span>• Semua Transaksi</span></button>
+<div class="side-title">SISTEM</div>
+<button class="menu-btn active" onclick="location.href='tools.html'">⚙️ Tools <span>• Backup / Reset</span></button>
+<div style="background:#0e2a3d;border-radius:10px;padding:10px;margin-top:10px">
+<div style="font-size:11px;color:#9fb8c8">Status Bengkel</div>
+<div style="font-size:12px;font-weight:800;margin-top:3px">🟢 BUKA • Sawan, Bali</div>
+<div style="font-size:11px;color:#9fb8c8;margin-top:3px">Senin - Sabtu<br>08:00 - 17:00 WITA</div>
+</div>
+</div>
+<div class="main">
+<div class="top">
+<div><h1>⚙️ Tools</h1><p>Backup, Restore & User beb! Jangan asal hapus beb, backup dulu beb!</p></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn dark" onclick="location.href='dashboard.html'">🏠 Dashboard</button>
+<button class="btn orange" onclick="backupSemua()">💾 Backup Sekarang</button>
+</div>
+</div>
+
+<div class="grid4">
+<div class="card"><h3>💾 TOTAL DATA</h3><div class="big" style="color:#ff9d00" id="totalData">0</div><div class="small" id="totalDataSub">Semua modul beb!</div></div>
+<div class="card"><h3>👤 TOTAL USER</h3><div class="big" id="totalUser">0</div><div class="small" id="totalUserSub">Kasir + Mekanik beb!</div></div>
+<div class="card"><h3>💰 PETTY CASH</h3><div class="big" style="color:#2ecc71" id="totalPetty">Rp 0</div><div class="small" id="totalPettySub">0 transaksi beb!</div></div>
+<div class="card"><h3>📦 UKURAN BACKUP</h3><div class="big" style="color:#2196f3" id="ukuranBackup">0 KB</div><div class="small">Perkiraan file backup beb!</div></div>
+</div>
+
+<div class="grid2">
+<div class="card" style="border:1px solid #2ecc71">
+<h3 style="font-size:13px;color:#fff">💾 BACKUP - Simpen Data Bengkel Beb!</h3>
+<p style="font-size:11px;color:#9fb8c8;line-height:1.5;margin:6px 0">Download semua data jadi 1 file JSON beb! Transaksi, Master, Petty Cash, Hutang, Piutang, semua masuk beb! Simpen di HP / Laptop beb, biar aman beb!</p>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+<button class="btn green" onclick="backupSemua()">💾 Download Backup (.json)</button>
+<button class="btn dark" onclick="salinBackup()">📋 Salin Backup</button>
+</div>
+<div style="background:#0b1e2e;border-radius:8px;padding:10px;margin-top:10px;font-size:11px;line-height:1.6;color:#9fb8c8">
+<b style="color:#fff">Isi Backup beb:</b><br>
+<span id="isiBackup">-</span>
+</div>
+</div>
+
+<div class="card" style="border:1px solid #ff8a00">
+<h3 style="font-size:13px;color:#fff">♻️ RESTORE - Balikin Data Beb!</h3>
+<p style="font-size:11px;color:#9fb8c8;line-height:1.5;margin:6px 0">Pilih file backup .json beb! Data lama ke-timpa beb, jadi backup dulu sebelum restore beb!</p>
+<div style="background:#0b1e2e;border:1px dashed #ff8a00;border-radius:10px;padding:12px;text-align:center;margin-top:8px">
+<p style="font-size:12px">📂 Pilih File Backup beb!</p>
+<input type="file" id="fileRestore" accept=".json,application/json" style="margin-top:8px">
+<p id="infoFileRestore" style="font-size:11px;color:#9fb8c8;margin-top:6px">Belum ada file dipilih beb!</p>
+</div>
+<div style="display:flex;gap:6px;margin-top:8px">
+<button class="btn orange" style="flex:1" onclick="restoreDariFile()">♻️ Restore Sekarang</button>
+<button class="btn dark" onclick="lihatIsiRestore()">👁️ Lihat Isi</button>
+</div>
+<p style="font-size:11px;color:#ff4444;margin-top:8px">⚠️ Restore nimpa semua data beb! Backup dulu beb!</p>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card">
+<h3 style="font-size:13px;color:#fff">👤 USER - Kasir / Mekanik Beb!</h3>
+<p style="font-size:11px;color:#9fb8c8;margin:4px 0 8px">Siapa yang pegang kasir beb? Catet di sini beb, biar ketauan beb!</p>
+<div class="frow"><label>Nama :</label><input id="uNama" placeholder="Contoh: Made / Ketut beb..."></div>
+<div class="frow"><label>Role :</label><select id="uRole"><option value="Kasir">💰 Kasir</option><option value="Mekanik">🔧 Mekanik</option><option value="Admin">👑 Admin / Owner</option><option value="Helper">🙋 Helper</option></select></div>
+<div class="frow"><label>PIN (opsional) :</label><input id="uPin" placeholder="1234 beb..." inputmode="numeric"></div>
+<div style="display:flex;gap:6px;margin-top:8px"><button class="btn green" style="flex:1" onclick="tambahUser()">➕ Tambah User</button><button class="btn dark" onclick="resetFormUser()">↺ Reset</button></div>
+<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Nama</th><th>Role</th><th>PIN</th><th>Aksi</th></tr></thead><tbody id="tbodyUser"></tbody></table></div>
+</div>
+
+<div class="card" style="border:1px solid #ff4444">
+<h3 style="font-size:13px;color:#fff">🗑️ RESET / HAPUS DATA BEB!</h3>
+<p style="font-size:11px;color:#9fb8c8;margin:4px 0 8px">Hapus per modul beb! Hati-hati beb, nggak bisa balik beb! Backup dulu beb!</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<button class="btn dark" onclick="hapusModul('transaksiPanJepun','Transaksi')">🗑️ Transaksi</button>
+<button class="btn dark" onclick="hapusModul('pettyCashPanJepun','Petty Cash')">🗑️ Petty Cash</button>
+<button class="btn dark" onclick="hapusModul('bookingPanJepun','Booking')">🗑️ Booking</button>
+<button class="btn dark" onclick="hapusModul('waitingListPanJepun','Waiting List')">🗑️ Waiting List</button>
+<button class="btn dark" onclick="hapusModul('hutangPanJepun','Hutang')">🗑️ Hutang</button>
+<button class="btn dark" onclick="hapusModul('piutangPanJepun','Piutang')">🗑️ Piutang</button>
+<button class="btn dark" onclick="hapusModul('pembelianPanJepun','Pembelian')">🗑️ Pembelian</button>
+<button class="btn dark" onclick="hapusModul('kartuStokPanJepun','Kartu Stok')">🗑️ Kartu Stok</button>
+</div>
+<button class="btn red" style="width:100%;margin-top:10px;padding:10px" onclick="hapusSemuaData()">💣 HAPUS SEMUA DATA BENGKEL</button>
+<p style="font-size:11px;color:#8aa8bb;margin-top:8px">Master Barang / Supplier / Customer nggak ikut kehapus di tombol atas beb, biar nggak input ulang beb!</p>
+</div>
+</div>
+
+<div class="card" style="margin-bottom:8px">
+<h3 style="font-size:13px;color:#fff">📊 DETAIL ISI DATA BEB!</h3>
+<div style="overflow:auto"><table><thead><tr><th>Modul</th><th>Key di HP</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody id="tbodyDetail"></tbody></table></div>
+</div>
+
+<p style="text-align:center;color:#6b8a9e;font-size:11px;margin-top:4px">PAN JEPUN OSS • Sawan, Bali • Suksma beb! 🙏</p>
+</div>
+</div>
+
+<script>
+function toggleMaster(){
+  let g=document.getElementById('groupMaster');
+  g.classList.toggle('collapsed');
+  try{localStorage.setItem('masterGroupCollapsed', g.classList.contains('collapsed')?'1':'0');}catch(e){}
+}
+try{if(localStorage.getItem('masterGroupCollapsed')=='1'){document.getElementById('groupMaster').classList.add('collapsed');}}catch(e){}
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+var KEY_MAP=[
+  {label:'Transaksi / WO', key:'transaksiPanJepun'},
+  {label:'Master Barang', key:'masterBarangPanJepun'},
+  {label:'Booking', key:'bookingPanJepun'},
+  {label:'Kategori', key:'kategoriPanJepun'},
+  {label:'Pembelian', key:'pembelianPanJepun'},
+  {label:'Hutang', key:'hutangPanJepun'},
+  {label:'Piutang', key:'piutangPanJepun'},
+  {label:'Kartu Stok', key:'kartuStokPanJepun'},
+  {label:'Supplier', key:'supplierPanJepun'},
+  {label:'Customer', key:'customerPanJepun'},
+  {label:'Waiting List', key:'waitingListPanJepun'},
+  {label:'Petty Cash', key:'pettyCashPanJepun'},
+  {label:'User', key:'userPanJepun'},
+  {label:'Video / Setting', key:'masterGroupCollapsed'},
+];
+function getArr(key){ try{let v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[];}catch(e){return [];} }
+function getUser(){return getArr('userPanJepun');}
+function saveUser(a){localStorage.setItem('userPanJepun',JSON.stringify(a));}
+function hitungData(){
+  let total=0;
+  KEY_MAP.forEach(m=>{ total+=getArr(m.key).length; });
+  return total;
+}
+function backupObj(){
+  let data={app:'PAN JEPUN OSS', tanggal:new Date().toISOString(), versi:'tools-master-v1'};
+  KEY_MAP.forEach(m=>{ data[m.key]=localStorage.getItem(m.key); });
+  // Backup lama beb, biar file dari dashboard lama tetep kebaca beb!
+  data.transaksi=localStorage.getItem('transaksiPanJepun');
+  data.master=localStorage.getItem('masterBarangPanJepun');
+  data.booking=localStorage.getItem('bookingPanJepun');
+  data.kategori=localStorage.getItem('kategoriPanJepun');
+  data.pembelian=localStorage.getItem('pembelianPanJepun');
+  data.hutang=localStorage.getItem('hutangPanJepun');
+  data.piutang=localStorage.getItem('piutangPanJepun');
+  data.kartuStok=localStorage.getItem('kartuStokPanJepun');
+  data.supplier=localStorage.getItem('supplierPanJepun');
+  data.customer=localStorage.getItem('customerPanJepun');
+  data.waitingList=localStorage.getItem('waitingListPanJepun');
+  data.pettyCash=localStorage.getItem('pettyCashPanJepun');
+  return data;
+}
+function backupSemua(){
+  let data=backupObj();
+  let blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='Backup_PanJepun_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  alert('Backup tersimpan beb! ✅\n'+hitungData()+' data beb! Simpen file nya beb!');
+}
+function salinBackup(){
+  let txt=JSON.stringify(backupObj());
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>{alert('Backup ke-salib beb! Paste di notes beb!');}); }
+  else{ alert('HP nya nggak bisa salin beb, pake Download aja beb!'); }
+}
+function render(){
+  let total=hitungData();
+  document.getElementById('totalData').innerText=total;
+  document.getElementById('totalDataSub').innerText=KEY_MAP.length+' modul beb!';
+  let users=getUser();
+  document.getElementById('totalUser').innerText=users.length;
+  document.getElementById('totalUserSub').innerText=users.length==0?'Belum ada user beb!':'Ada '+users.length+' user beb!';
+  let pc=getArr('pettyCashPanJepun');
+  let saldo=pc.reduce((a,b)=>a+ (b.jenis=='Masuk'?Number(b.nominal||0):-Number(b.nominal||0)),0);
+  document.getElementById('totalPetty').innerText=rp(saldo);
+  document.getElementById('totalPettySub').innerText=pc.length+' transaksi beb!';
+  let ukuran=JSON.stringify(backupObj()).length;
+  document.getElementById('ukuranBackup').innerText=(ukuran/1024).toFixed(1)+' KB';
+  document.getElementById('isiBackup').innerHTML=KEY_MAP.map(m=>m.label+': <b style="color:#ff9d00">'+getArr(m.key).length+'</b>').join(' • ');
+  // User beb!
+  let tu=document.getElementById('tbodyUser');
+  tu.innerHTML=users.length==0?'<tr><td colspan="4" style="text-align:center;color:#8aa8bb;padding:14px">Belum ada user beb! Tambah dulu beb!</td></tr>':users.map(u=>'<tr><td><b>'+(u.nama||'-')+'</b></td><td><span class="pill '+(u.role=='Admin'?'pill-red':u.role=='Kasir'?'pill-green':u.role=='Mekanik'?'pill-blue':'pill-orange')+'">'+(u.role||'-')+'</span></td><td>'+(u.pin?'••••':'-')+'</td><td><button class="btn red" style="padding:4px 8px" onclick="hapusUser('+u.id+')">🗑️</button></td></tr>').join('');
+  // Detail beb!
+  let td=document.getElementById('tbodyDetail');
+  td.innerHTML=KEY_MAP.map(m=>{
+    let jml=getArr(m.key).length;
+    return '<tr><td><b>'+m.label+'</b></td><td style="color:#9fb8c8;font-size:11px">'+m.key+'</td><td><b style="color:#ff9d00">'+jml+'</b></td><td><button class="btn dark" style="padding:4px 8px" onclick="hapusModul(\''+m.key+'\',\''+m.label+'\')">🗑️ Hapus</button></td></tr>';
+  }).join('');
+}
+function tambahUser(){
+  let nama=document.getElementById('uNama').value.trim();
+  let role=document.getElementById('uRole').value;
+  let pin=document.getElementById('uPin').value.trim();
+  if(!nama){alert('Isi Nama dulu beb!');return;}
+  let arr=getUser();
+  arr.push({id:Date.now(), nama:nama, role:role, pin:pin||''});
+  saveUser(arr); resetFormUser(); render();
+  alert('User '+nama+' ('+role+') ditambah beb! ✅');
+}
+function resetFormUser(){ document.getElementById('uNama').value=''; document.getElementById('uPin').value=''; document.getElementById('uRole').value='Kasir'; }
+function hapusUser(id){
+  let u=getUser().find(x=>x.id==id);
+  if(!confirm('Hapus user '+(u?u.nama:'')+' beb?')) return;
+  saveUser(getUser().filter(x=>x.id!=id)); render();
+}
+function hapusModul(key,label){
+  if(!confirm('Hapus '+label+' beb?\n\nData nya ilang beb! Backup dulu beb!')) return;
+  if(!confirm('Yakin beb? '+label+' mau dihapus permanen beb?')) return;
+  localStorage.removeItem(key); render();
+  alert(label+' udah kehapus beb! 🗑️');
+}
+function hapusSemuaData(){
+  if(!confirm('HAPUS SEMUA DATA BENGKEL BEB? 😱\n\nTransaksi, Petty Cash, Hutang, Piutang, semua ilang beb!')) return;
+  let ketik=prompt('Ketik HAPUS beb, buat konfirmasi beb!');
+  if(ketik!=='HAPUS'){alert('Batal beb, aman beb!');return;}
+  KEY_MAP.forEach(m=>{ localStorage.removeItem(m.key); });
+  // Key lama beb!
+  ['transaksiPanJepun','masterBarangPanJepun','bookingPanJepun','kategoriPanJepun','pembelianPanJepun','hutangPanJepun','piutangPanJepun','kartuStokPanJepun','supplierPanJepun','customerPanJepun','waitingListPanJepun','pettyCashPanJepun','userPanJepun'].forEach(k=>localStorage.removeItem(k));
+  render();
+  alert('Semua data udah kehapus beb! Mulai dari 0 lagi beb!');
+}
+var restoreData=null;
+document.getElementById('fileRestore').addEventListener('change', function(e){
+  let f=e.target.files[0]; if(!f) return;
+  document.getElementById('infoFileRestore').innerText='File: '+f.name+' ('+(f.size/1024).toFixed(1)+' KB) beb!';
+  let r=new FileReader();
+  r.onload=function(ev){
+    try{ restoreData=JSON.parse(ev.target.result); alert('File kebaca beb! Klik Restore Sekarang beb!'); }
+    catch(err){ restoreData=null; alert('File nya rusak beb! Bukan file backup Pan Jepun beb!'); }
+  };
+  r.readAsText(f);
+});
+function lihatIsiRestore(){
+  if(!restoreData){alert('Pilih file backup dulu beb!');return;}
+  let isi=KEY_MAP.map(m=>{
+    let v=restoreData[m.key];
+    if(v==null) return null;
+    try{ let a=JSON.parse(v); return m.label+': '+(Array.isArray(a)?a.length:'1')+' beb!'; }catch(e){ return m.label+': ada beb!'; }
+  }).filter(Boolean).join('\n');
+  alert('Isi Backup beb!\n\n'+(isi||'Nggak kebaca beb!'));
+}
+function restoreDariFile(){
+  if(!restoreData){alert('Pilih file backup dulu beb!');return;}
+  if(!confirm('Restore beb? Data sekarang ke-timpa sama file backup beb!\n\nBackup dulu data sekarang beb, kalau ragu beb!')) return;
+  // Format baru beb - key lengkap beb!
+  let ada=0;
+  KEY_MAP.forEach(m=>{
+    if(restoreData[m.key]!=null){ localStorage.setItem(m.key, restoreData[m.key]); ada++; }
+  });
+  // Format lama dari dashboard beb!
+  let mapLama={transaksi:'transaksiPanJepun',master:'masterBarangPanJepun',booking:'bookingPanJepun',kategori:'kategoriPanJepun',pembelian:'pembelianPanJepun',hutang:'hutangPanJepun',piutang:'piutangPanJepun',kartuStok:'kartuStokPanJepun',supplier:'supplierPanJepun',customer:'customerPanJepun',waitingList:'waitingListPanJepun',pettyCash:'pettyCashPanJepun'};
+  Object.keys(mapLama).forEach(k=>{
+    if(restoreData[k]!=null && restoreData[mapLama[k]]==null){ localStorage.setItem(mapLama[k], restoreData[k]); ada++; }
+  });
+  if(ada==0){alert('File nya kosong beb! Nggak ada data Pan Jepun beb!');return;}
+  render();
+  alert('Restore berhasil beb! ✅\n'+ada+' modul balik beb! Cek Dashboard beb!');
+}
+render();
+window.addEventListener('storage',()=>{render();});
+</script>
+</body>
+</html>

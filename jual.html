@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN JEPUN OSS - Transaksi Excel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+html,body{height:100%;overflow:hidden}
+body{background:#0b1e2e;color:#fff}
+.main{padding:8px;max-width:1400px;margin:0 auto;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;flex-shrink:0}.top h2{font-size:18px}.top p{font-size:11px;color:#9fb8c8}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:8px;align-items:stretch;flex:1;min-height:0;overflow:hidden}
+.box{background:#12344a;border-radius:12px;padding:10px;display:flex;flex-direction:column;overflow:hidden;min-height:0}.box h3{font-size:13px;margin-bottom:6px;flex-shrink:0}
+.box-kiri .scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;padding-right:4px}
+.box-kiri .scroll-area::-webkit-scrollbar{width:6px}.box-kiri .scroll-area::-webkit-scrollbar-thumb{background:#ff8a00;border-radius:10px}
+.box-kanan{overflow:hidden}
+.box-kanan .scroll-area-kanan{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:7px 9px;border-radius:8px;outline:none;font-size:12px;min-width:0}
+.btn{padding:5px 10px;border-radius:20px;border:none;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}.green{background:#2ecc71;color:#fff}.orange{background:#ff8a00;color:#fff}.dark{background:#0b1e2e;color:#fff;border:1px solid #24455c}.purple{background:#9b59b6;color:#fff}
+.frow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.frow label{flex:0 0 105px;font-size:11px;color:#9fb8c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frow input{flex:1}
+.frow2{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.frow2 label{font-size:11px;color:#9fb8c8;white-space:nowrap}
+.frow2 label:first-child{flex:0 0 105px}
+.frow2 input{flex:1;min-width:0}
+.frow2 .lbl-wo{flex:0 0 auto;margin-left:4px}
+.table-wrap{overflow:auto;flex:1;min-height:0;border-radius:8px;border:1px solid #24455c}.table-wrap::-webkit-scrollbar{width:6px;height:6px}.table-wrap::-webkit-scrollbar-thumb{background:#ff8a00;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}
+thead th{position:sticky;top:0;background:#0a2536;padding:8px 8px;text-align:left;font-size:11px;color:#9fb8c8;white-space:nowrap;z-index:2}
+thead th.right, tbody td.right{text-align:right}
+tbody td{padding:7px 8px;border-bottom:1px solid #1e3a4f;vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#7bbbe6}
+tbody tr.active-row{background:#1a4a6b !important;outline:1px solid #ff8a00}
+.total-bar{background:#0e2a3d;border:1px solid #ff8a00;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-shrink:0}
+.modal{position:fixed;inset:0;background:rgba(240, 181, 181, 0.7);display:none;align-items:center;justify-content:center;z-index:99;padding:12px}
+.modal.open{display:flex}
+.modal-box{background:#12344a;border-radius:14px;width:100%;max-width:700px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #24455c}
+.modal-body{flex:1;overflow:auto;padding:0}
+.modal-body table{min-width:600px}
+.modal-body tbody tr{cursor:pointer}
+.kode{font-weight:800;color:#ff9d00;white-space:nowrap}
+.stok-ok{background:#2ecc71;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}.stok-low{background:#ff8a00;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}.stok-habis{background:#ff4444;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.badge-status{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}.st-progress{background:#2196f3;color:#fff}.st-selesai{background:#ff8a00;color:#fff}.st-lunas{background:#2ecc71;color:#fff}
+.filter-btn{padding:7px 14px;border-radius:20px;border:1px solid #24455c;background:#0b1e2e;color:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}.filter-btn.active{background:#ff8a00;color:#fff;border-color:#ff8a00}.filter-btn.active-green{background:#2ecc71;color:#fff;border-color:#2ecc71}.filter-btn.active-blue{background:#2196f3;color:#fff;border-color:#2196f3}.filter-btn.active-orange{background:#ff8a00;color:#fff;border-color:#ff8a00}
+#printArea{display:none}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+html,body{height:auto;overflow:visible;background:#fff;width:100%;margin:0 !important;padding:0 !important}
+body{background:#fff;color:#000}
+.main,.modal{display:none !important}
+#printArea{display:block !important;width:100% !important;max-width:100% !important;margin:0 !important;padding:0 !important;box-sizing:border-box !important;font-family:'Times New Roman',Times,serif !important;font-size:12pt;color:#000}
+#printArea *{font-family:'Times New Roman',Times,serif !important;font-size:12pt;box-sizing:border-box !important}
+#printArea table{width:100% !important;max-width:100% !important;table-layout:fixed !important;border-collapse:collapse !important}
+#printArea td,#printArea th{word-wrap:break-word;overflow-wrap:break-word}
+}
+@media(max-width:1000px){html,body{overflow:auto;height:auto}.main{height:auto;overflow:visible}.grid{grid-template-columns:1fr;overflow:visible}.box{overflow:visible}.box-kiri .scroll-area{overflow:visible}.box-kanan .scroll-area-kanan{overflow:visible}.table-wrap{overflow:auto;max-height:560px;flex:none}}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="top">
+<div style="display:flex;align-items:center;gap:12px">
+<button onclick="location.href='dashboard.html'" style="background:#ff8a00;color:#fff;border:none;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;font-size:12px">← 🏠 Dashboard</button>
+<div><h2>💰 Transaksi - Model Excel</h2><p>Default nya cuma ON PROGRESS beb! Yang udah Selesai / Lunas ke-hide beb, tapi data nya masih ada beb!</p></div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn dark" onclick="location.href='master.html'">📦 Master</button><button class="btn dark" onclick="location.href='mstrbg.html'">📦 Master Barang</button><button class="btn dark" onclick="location.href='customer.html'">👤 Customer</button><button class="btn dark" onclick="location.href='kartu.html'">📋 Kartu Stok</button><button class="btn dark" onclick="location.href='pembelian.html'">📥 Pembelian</button><button class="btn dark" onclick="location.href='selesai.html'">✅ Kasir / Selesai</button><button class="btn dark" onclick="location.href='laporan.html'">📋 Laporan (Semua)</button></div>
+</div>
+<div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;flex-shrink:0">
+<input id="cariWO" placeholder="🔍 Cari No WO beb... Cth: WO-007" oninput="cariWODiketik()" style="flex:1;min-width:180px;text-transform:uppercase;font-weight:800;color:#ff9d00">
+<button class="btn dark" onclick="bersihkanCariWO()">✕ Bersihkan WO</button>
+<input id="cariTrx" placeholder="🔍 Cari nama / plat / sparepart beb..." oninput="renderTrx()" style="flex:2;min-width:220px">
+<select id="filterJenisTrx" onchange="renderTrx()" style="flex:1;min-width:130px"><option value="Semua">Semua Transaksi</option><option value="Reguler">🚶 Reguler</option><option value="Customer">👤 Customer</option><option value="Dari Booking">📅 Dari Booking (Lama)</option></select>
+</div>
+<div class="grid">
+<div class="box box-kiri"><h3>📝 Form Transaksi</h3><div class="scroll-area">
+<!-- 2 TOMBOL BEB - REGULER & CUSTOMER BEB! -->
+<div style="display:flex;gap:6px;margin-bottom:8px"><button id="btnReguler" class="btn green" style="flex:1;padding:8px" onclick="setJenis('Reguler')">🚶 REGULER</button><button id="btnCustomer" class="btn blue" style="flex:1;padding:8px" onclick="setJenis('Customer')">👤 CUSTOMER</button></div>
+<div class="frow2"><label>Tanggal :</label><input id="fTanggal" type="date"><label class="lbl-wo">No WO :</label><input id="fNoWO" placeholder="WO-001" style="text-transform:uppercase;font-weight:800;color:#ff9d00"></div>
+<!-- DROPDOWN CUSTOMER BEB - CUMA MUNCUL KALAU MODE CUSTOMER BEB! -->
+<div id="boxPilihCustomer" style="display:none;background:#0e2a3d;border:1px solid #2196f3;border-radius:10px;padding:8px;margin-bottom:6px">
+<div class="frow" style="margin-bottom:0"><label>Pilih Customer :</label><select id="fCustomerSelect" onchange="pilihCustomer()"><option value="">-- Pilih dari Master Customer beb --</option></select></div>
+<p style="font-size:11px;color:#9fb8c8;margin-top:4px">Pilih nama beb, Plat + Mobil auto ke-isi beb! Kalau belum ada beb, <a href="customer.html" style="color:#ff9d00">+ Tambah di Customer dulu beb!</a></p>
+</div>
+<div class="frow"><label>Nama Customer :</label><input id="fNama" placeholder="Nama customer beb"></div>
+<div class="frow"><label>No Polisi :</label><input id="fPlat" placeholder="DK 1234 AB" style="text-transform:uppercase"></div>
+<div class="frow"><label>Jenis Mobil :</label><input id="fMobil" placeholder="Avanza / Xenia / dll beb"></div>
+<div class="frow"><label>Mekanik :</label><input id="fMekanik" placeholder="Nama mekanik beb"></div>
+<div class="frow"><label>Kode Spare Part :</label><input id="fKode" placeholder="KLIK 2X = MASTER, KETIK KODE BEB" style="text-transform:uppercase;font-weight:800;color:#ff9d00" oninput="isiDariKode()" ondblclick="bukaModalMaster()" autocomplete="off"></div>
+<div class="frow"><label>Nama Spare Parts :</label><input id="fNamaPart" placeholder="Otomatis dari Master beb" readonly style="background:#0a2536"></div>
+<div class="frow"><label>Jumlah Brg :</label><input id="fQty" type="number" value="1" min="1" oninput="hitungSubtotalForm()"></div>
+<div class="frow"><label>Harga Jual :</label><input id="fHarga" type="number" value="0" oninput="hitungSubtotalForm()"></div>
+<div class="frow"><label>Catatan :</label><input id="fCatatan" placeholder="Keluhan / catatan beb..."></div>
+<div style="background:#0e2a3d;border-radius:10px;padding:8px;margin-top:2px;display:flex;justify-content:space-between;flex-shrink:0"><span style="font-size:12px">Subtotal baris ini beb</span><b id="tSubtotalForm" style="color:#ff9d00;font-size:14px">Rp 0</b></div>
+<div style="display:flex;gap:6px;margin-top:8px;flex-shrink:0"><button id="btnSimpan" class="btn green" style="flex:1;padding:10px" onclick="simpanTrx()">✅ Tambah Ke Tabel</button><button class="btn dark" style="padding:10px 12px" onclick="resetForm()">↺ Reset</button></div>
+<button id="btnBatalEdit" class="btn red" style="display:none;width:100%;padding:8px;margin-top:6px" onclick="batalEdit()">✕ Batal Edit</button>
+<p id="formStatus" style="font-size:11px;color:#8aa8bb;margin-top:6px;text-align:center">Default tabel nya cuma ON PROGRESS beb! Yang Selesai / Lunas ke-hide beb, tapi nggak kehapus beb!</p>
+</div></div>
+<div class="box box-kanan">
+<h3>Daftar Transaksi <span id="jmlTrx" style="color:#ff9d00;font-size:12px"></span></h3>
+<div class="scroll-area-kanan">
+<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center;flex-shrink:0">
+<span style="font-size:11px;color:#9fb8c8;font-weight:700">👁️ LIHAT DATA:</span>
+<button id="btnLihatProgress" class="filter-btn active-blue" onclick="setLihatData('progress')">🔧 ON PROGRESS (<span id="countProgress">0</span>)</button>
+<button id="btnLihatSelesai" class="filter-btn" onclick="setLihatData('selesai')">✅ SELESAI BELUM BAYAR (<span id="countSelesai">0</span>)</button>
+<button id="btnLihatLunas" class="filter-btn" onclick="setLihatData('lunas')">💰 LUNAS / SELESAI BAYAR (<span id="countLunas">0</span>)</button>
+<button id="btnLihatSemua" class="filter-btn" onclick="setLihatData('semua')">📋 SEMUA (<span id="countSemua">0</span>)</button>
+</div>
+<div id="infoWO" style="display:none;background:#0e2a3d;border:1px solid #ff8a00;border-radius:10px;padding:8px 12px;margin-bottom:8px;justify-content:space-between;align-items:center;flex-shrink:0">
+<span id="infoWOTeks" style="font-size:12px"></span>
+<button class="btn orange" style="padding:6px 12px" onclick="siapTambahSparepartDariWO()">➕ Tambah Sparepart ke WO Ini</button>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Tgl</th><th>No WO</th><th>Nama Customer</th><th>Nama Spa</th><th class="right">Jumlah</th><th class="right">Harga Jual</th><th class="right">Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbodyTrx"></tbody></table></div>
+<div class="total-bar"><span><b id="labelTotal">TOTAL ON PROGRESS</b></span><b id="tTotal" style="color:#ff9d00;font-size:17px">Rp 0</b></div>
+<div style="display:flex;gap:6px;margin-top:8px;flex-shrink:0;flex-wrap:wrap"><button class="btn purple" style="flex:1;padding:10px" onclick="cetakStrukWO()">🧾 Cetak Nota Service (SKIP DULU)</button><button class="btn dark" style="flex:1;padding:10px" onclick="cetakTransaksi()">🖨️ Print Transaksi</button></div>
+<div style="display:flex;gap:6px;margin-top:6px;flex-shrink:0;flex-wrap:wrap"><button class="btn green" style="flex:1;padding:10px" onclick="selesaikanDanBayarWO()">✅ Selesai + Bayar (Langsung Lunas)</button><button class="btn orange" style="flex:1;padding:10px" onclick="selesaikanWO()">✅ Selesai Belum Bayar → Kasir</button><button class="btn dark" style="padding:10px" onclick="buatWOBARU()">+ WO Baru</button></div>
+</div>
+</div>
+</div>
+</div>
+<div id="modalMaster" class="modal" onclick="if(event.target==this) tutupModalMaster()">
+<div class="modal-box"><div class="modal-head"><div><h3 style="font-size:16px">📦 Pilih Dari Master Barang</h3><p style="font-size:11px;color:#9fb8c8">Semua tampil beb! Jasa (JSA) + Barang (BRG) beb! Klik baris nya beb!</p></div><button class="btn red" onclick="tutupModalMaster()">✕ Tutup</button></div>
+<div style="padding:12px;padding-bottom:0">
+<input id="cariMaster" placeholder="🔍 Cari kode / nama / kategori beb... ex: JSA-001 / BRG-001 / Oli" oninput="renderModalMaster()">
+<div style="display:flex;gap:6px;margin-top:8px">
+<button id="btnMasterSemua" class="btn orange" style="flex:1" onclick="setFilterMaster('Semua')">📋 Semua</button>
+<button id="btnMasterJasa" class="btn dark" style="flex:1" onclick="setFilterMaster('Jasa')">🔧 Jasa Saja</button>
+<button id="btnMasterBarang" class="btn dark" style="flex:1" onclick="setFilterMaster('Barang')">📦 Barang Saja</button>
+</div>
+<p id="jmlMasterPopup" style="font-size:11px;color:#9fb8c8;margin-top:6px"></p>
+</div>
+<div class="modal-body"><div class="table-wrap" style="border:none;flex:none;max-height:400px"><table><thead><tr><th>Kode</th><th>Nama</th><th>Tipe</th><th>Kategori</th><th class="right">Harga</th><th>Stok</th></tr></thead><tbody id="tbodyModalMaster"></tbody></table></div></div>
+<div style="padding:12px"><button class="btn dark" style="width:100%;padding:10px" onclick="location.href='mstrbg.html'">📦 Buka Master Barang Lengkap →</button></div>
+</div>
+</div>
+<div id="printArea"></div>
+<script>
+let jenisTrx='Reguler';let editId=null;let lihatData='progress';let filterMaster='Semua';
+function getMaster(){return JSON.parse(localStorage.getItem('masterBarangPanJepun')||'[]');}
+function saveMaster(m){localStorage.setItem('masterBarangPanJepun',JSON.stringify(m));}
+function getTrx(){return JSON.parse(localStorage.getItem('transaksiPanJepun')||'[]');}
+function saveTrx(t){localStorage.setItem('transaksiPanJepun',JSON.stringify(t));}
+function getCustomer(){return JSON.parse(localStorage.getItem('customerPanJepun')||'[]');}
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+function rpNota(n){return Number(n||0).toLocaleString('id-ID');}
+// === KARTU STOK BEB ===
+function getKartu(){return JSON.parse(localStorage.getItem('kartuStokPanJepun')||'[]');}
+function setKartu(a){localStorage.setItem('kartuStokPanJepun',JSON.stringify(a));}
+function catatKartuStok(data){
+  let kartu=getKartu();
+  kartu.push({id:Date.now()+'_'+Math.floor(Math.random()*1000),tanggal:data.tanggal||new Date().toISOString().slice(0,10),kode:data.kode,nama:data.nama,jenis:data.jenis,masuk:data.jenis=='MASUK'?Number(data.jumlah||0):0,keluar:data.jenis=='KELUAR'?Number(data.jumlah||0):0,sisa:Number(data.sisa||0),keterangan:data.keterangan||'',refId:data.refId||'',refNo:data.refNo||''});
+  setKartu(kartu);
+}
+function hapusKartuByRef(refId){let kartu=getKartu().filter(x=>String(x.refId)!=String(refId));setKartu(kartu);hitungUlangSisa();}
+function hitungUlangSisa(){
+  let kartu=getKartu();let master=getMaster();let saldo={};let perBarang={};
+  kartu.forEach(k=>{if(!perBarang[k.kode])perBarang[k.kode]={masuk:0,keluar:0};perBarang[k.kode].masuk+=Number(k.masuk||0);perBarang[k.kode].keluar+=Number(k.keluar||0);});
+  kartu.forEach(k=>{
+    let m=master.find(b=>b.kode==k.kode);let stokSekarang=m?Number(m.stok||0):0;
+    let net=(perBarang[k.kode].masuk-perBarang[k.kode].keluar);let stokAwal=stokSekarang-net;
+    if(saldo[k.kode]==undefined)saldo[k.kode]=stokAwal;
+    saldo[k.kode]=saldo[k.kode]+Number(k.masuk||0)-Number(k.keluar||0);k.sisa=saldo[k.kode];
+  });
+  setKartu(kartu);
+}
+function getStatus(t){if(!t) return 'progress';if(t.status){let s=String(t.status).toLowerCase();if(s.includes('progress')) return 'progress';if(s.includes('selesai')) return 'selesai';if(s.includes('lunas')) return 'lunas';return t.status;}if(t.sudahSelesai) return 'selesai';if(t.statusBayar=='Lunas') return 'lunas';return 'progress';}
+function badgeStatus(s){if(s=='lunas') return '<span class="badge-status st-lunas">💰 Lunas</span>';if(s=='selesai') return '<span class="badge-status st-selesai">✅ Selesai Belum Bayar</span>';return '<span class="badge-status st-progress">🔧 On Progress</span>';}
+function setLihatData(v){lihatData=v;
+document.getElementById('btnLihatProgress').className='filter-btn'+(v=='progress'?' active-blue':'');
+document.getElementById('btnLihatSelesai').className='filter-btn'+(v=='selesai'?' active-orange':'');
+document.getElementById('btnLihatLunas').className='filter-btn'+(v=='lunas'?' active-green':'');
+document.getElementById('btnLihatSemua').className='filter-btn'+(v=='semua'?' active':'');
+renderTrx();}
+// === 2 JENIS BEB - REGULER & CUSTOMER BEB! ===
+function setJenis(j){
+  jenisTrx=j;
+  document.getElementById('btnReguler').style.opacity=j=='Reguler'?'1':'0.5';
+  document.getElementById('btnCustomer').style.opacity=j=='Customer'?'1':'0.5';
+  let box=document.getElementById('boxPilihCustomer');
+  let fNama=document.getElementById('fNama');
+  if(j=='Customer'){
+    box.style.display='block';
+    loadCustomerDropdown();
+    fNama.readOnly=true;fNama.style.background='#0a2536';fNama.placeholder='Pilih dari dropdown di atas beb!';
+    document.getElementById('fPlat').readOnly=true;document.getElementById('fPlat').style.background='#0a2536';
+    document.getElementById('fMobil').readOnly=true;document.getElementById('fMobil').style.background='#0a2536';
+  }else{
+    box.style.display='none';
+    fNama.readOnly=false;fNama.style.background='';fNama.placeholder='Nama customer beb';
+    document.getElementById('fPlat').readOnly=false;document.getElementById('fPlat').style.background='';
+    document.getElementById('fMobil').readOnly=false;document.getElementById('fMobil').style.background='';
+  }
+}
+function loadCustomerDropdown(pilihId){
+  let sel=document.getElementById('fCustomerSelect');let list=getCustomer();
+  let cur=sel.value||pilihId||'';
+  sel.innerHTML='<option value="">-- Pilih dari Master Customer beb ('+list.length+' orang) --</option>'+list.map(c=>'<option value="'+c.id+'">'+c.nama+' • '+c.plat+' • '+(c.mobil||'')+'</option>').join('');
+  if(cur) sel.value=cur;
+}
+function pilihCustomer(){
+  let id=document.getElementById('fCustomerSelect').value;if(!id) return;
+  let c=getCustomer().find(x=>String(x.id)==String(id));if(!c) return;
+  document.getElementById('fNama').value=c.nama;
+  document.getElementById('fPlat').value=c.plat||'';
+  document.getElementById('fMobil').value=c.mobil||'';
+  document.getElementById('formStatus').innerText='👤 Customer '+c.nama+' ke-pilih beb! Plat '+c.plat+' auto isi beb!';
+}
+function getSettingNoWO(){let s=null;try{s=JSON.parse(localStorage.getItem('settingNoWO_PanJepun')||'null');}catch(e){s=null;}if(!s) s={prefix:'WO-',digit:3,next:1};return s;}
+function buatNoWO(){let setting=getSettingNoWO();let prefix=setting.prefix||'WO-';let digit=setting.digit||3;let all=getTrx();let maxNo=0;all.forEach(x=>{let n=parseInt(String(x.noWO||'').replace(/\D/g,''))||0;if(n>maxNo) maxNo=n;});let next=Math.max(setting.next||1,maxNo+1);return prefix+String(next).padStart(digit,'0');}
+function buatTanggalHariIni(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function buatWOBARU(){resetForm();}
+function isiDariKode(){let kode=document.getElementById('fKode').value.trim().toUpperCase();document.getElementById('fKode').value=kode;if(!kode){document.getElementById('fNamaPart').value='';document.getElementById('fHarga').value=0;hitungSubtotalForm();return;}
+let b=getMaster().find(x=>x.kode==kode);
+if(!b){document.getElementById('fNamaPart').value='❌ Kode '+kode+' nggak ketemu beb!';document.getElementById('fHarga').value=0;hitungSubtotalForm();return;}
+if(b.tipe=='Jasa'){document.getElementById('fNamaPart').value=b.nama+' • '+b.kategori+' • 🔧 JASA beb, nggak ngurangin stok beb';}else{if(b.stok<=0){document.getElementById('fNamaPart').value='❌ '+b.nama+' STOK HABIS beb!';}else{document.getElementById('fNamaPart').value=b.nama+' • '+b.kategori+' • Stok: '+b.stok;}}
+document.getElementById('fHarga').value=b.harga;hitungSubtotalForm();}
+function hitungSubtotalForm(){let qty=Number(document.getElementById('fQty').value||0);let harga=Number(document.getElementById('fHarga').value||0);document.getElementById('tSubtotalForm').innerText=rp(qty*harga);}
+function bukaModalMaster(){document.getElementById('modalMaster').classList.add('open');document.getElementById('cariMaster').value='';filterMaster='Semua';updateBtnFilterMaster();renderModalMaster();setTimeout(()=>document.getElementById('cariMaster').focus(),100);}
+function tutupModalMaster(){document.getElementById('modalMaster').classList.remove('open');}
+function setFilterMaster(v){filterMaster=v;updateBtnFilterMaster();renderModalMaster();}
+function updateBtnFilterMaster(){document.getElementById('btnMasterSemua').className='btn '+(filterMaster=='Semua'?'orange':'dark');document.getElementById('btnMasterJasa').className='btn '+(filterMaster=='Jasa'?'orange':'dark');document.getElementById('btnMasterBarang').className='btn '+(filterMaster=='Barang'?'orange':'dark');}
+function renderModalMaster(){let all=getMaster();let cari=(document.getElementById('cariMaster').value||'').toLowerCase();let data=all;if(filterMaster!='Semua') data=data.filter(x=>x.tipe==filterMaster);if(cari) data=data.filter(x=>(x.kode+' '+x.nama+' '+x.kategori+' '+x.tipe).toLowerCase().includes(cari));data=[...data].sort((a,b)=>{if(a.tipe==b.tipe) return String(a.kode||'').localeCompare(String(b.kode||''));return a.tipe=='Jasa'?-1:1});let elJml=document.getElementById('jmlMasterPopup');if(elJml) elJml.innerText='Tampil '+data.length+' dari '+all.length+' Master beb! Jasa + Barang semua tampil beb!';let tbody=document.getElementById('tbodyModalMaster');if(data.length==0){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:30px;color:#8aa8bb">Nggak ketemu beb!<br><a href="mstrbg.html" style="color:#ff9d00">+ Tambah di Master dulu beb!</a></td></tr>';return;}tbody.innerHTML=data.map(b=>{let isJasa=b.tipe=='Jasa';let badgeTipe=isJasa?'<span style="background:#ff8a00;color:#fff;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap">🔧 JASA</span>':'<span style="background:#2196f3;color:#fff;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap">📦 BARANG</span>';let stokHtml=isJasa?'<span style="background:#ff8a00;color:#fff;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap">🔧 JASA</span>':(b.stok<=0?'<span class="stok-habis">❌ HABIS</span>':b.stok<=5?'<span class="stok-low">⚠️ '+b.stok+'</span>':'<span class="stok-ok">✅ '+b.stok+'</span>');let habis=!isJasa && b.stok<=0;return '<tr onclick="pilihDariModal(\''+b.kode+'\')" style="'+(habis?'opacity:.5':'')+'"><td><span class="kode">'+b.kode+'</span></td><td><b>'+b.nama+'</b></td><td>'+badgeTipe+'</td><td>'+b.kategori+'</td><td class="right"><b style="color:#ff9d00">'+rp(b.harga)+'</b></td><td>'+stokHtml+'</td></tr>';}).join('');}
+function pilihDariModal(kode){let b=getMaster().find(x=>x.kode==kode);if(!b) return;if(b.tipe!='Jasa' && b.stok<=0){alert('Stok '+b.nama+' HABIS beb! Pilih yang lain beb!');return;}document.getElementById('fKode').value=b.kode;isiDariKode();tutupModalMaster();document.getElementById('fQty').focus();}
+function resetForm(){editId=null;document.getElementById('fTanggal').value=buatTanggalHariIni();document.getElementById('fNama').value='';document.getElementById('fPlat').value='';document.getElementById('fMobil').value='';document.getElementById('fMekanik').value='';document.getElementById('fKode').value='';document.getElementById('fNamaPart').value='';document.getElementById('fQty').value='';document.getElementById('fHarga').value='';document.getElementById('fCatatan').value='';document.getElementById('fCustomerSelect').value='';document.getElementById('tSubtotalForm').innerText='Rp 0';document.getElementById('btnSimpan').innerText='✅ Tambah Ke Tabel';document.getElementById('btnBatalEdit').style.display='none';document.getElementById('formStatus').innerText='Card kiri kosong beb! Tanggal tetep hari ini beb!';setJenis('Reguler');document.getElementById('fNoWO').value=buatNoWO();document.querySelectorAll('#tbodyTrx tr').forEach(r=>r.classList.remove('active-row'));}
+function batalEdit(){resetForm();}
+function cariWODiketik(){let wo=document.getElementById('cariWO').value.trim().toUpperCase();document.getElementById('cariWO').value=wo;if(wo){let t=getTrx().find(x=>(x.noWO||'').toUpperCase()==wo && getStatus(x)=='progress');if(t){document.getElementById('fNoWO').value=t.noWO;document.getElementById('fNama').value=t.nama;document.getElementById('fPlat').value=t.plat;document.getElementById('fMobil').value=t.mobil;document.getElementById('fMekanik').value=t.mekanik||'';document.getElementById('fTanggal').value=t.tanggal||buatTanggalHariIni();document.getElementById('fCatatan').value=t.catatan||'';setJenis(t.jenis||'Reguler');if(t.jenis=='Customer'){let c=getCustomer().find(x=>x.nama==t.nama && x.plat==t.plat);if(c){loadCustomerDropdown(c.id);document.getElementById('fCustomerSelect').value=c.id;}}editId=null;document.getElementById('btnSimpan').innerText='✅ Tambah Ke Tabel';document.getElementById('formStatus').innerText='➕ Siap nambah sparepart ke '+wo+' beb! Tinggal isi Kode di kiri beb!';}}renderTrx();}
+function bersihkanCariWO(){document.getElementById('cariWO').value='';renderTrx();}
+function siapTambahSparepartDariWO(){let wo=document.getElementById('cariWO').value.trim().toUpperCase();if(!wo) return;let t=getTrx().find(x=>(x.noWO||'').toUpperCase()==wo && getStatus(x)=='progress');if(!t){alert('WO '+wo+' nggak ada yang On Progress beb!');return;}editId=null;document.getElementById('fNoWO').value=t.noWO;document.getElementById('fNama').value=t.nama;document.getElementById('fPlat').value=t.plat;document.getElementById('fMobil').value=t.mobil;document.getElementById('fMekanik').value=t.mekanik||'';document.getElementById('fKode').value='';document.getElementById('fNamaPart').value='';document.getElementById('fQty').value=1;document.getElementById('fHarga').value=0;hitungSubtotalForm();document.getElementById('btnSimpan').innerText='✅ Tambah Ke Tabel';document.getElementById('formStatus').innerText='➕ Nambah ke '+wo+' beb! Isi Kode nya beb!';window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{let inp=document.getElementById('fKode');inp.focus();inp.select();},150);}
+function simpanTrx(){
+  let tanggal=document.getElementById('fTanggal').value;let noWO=document.getElementById('fNoWO').value.trim().toUpperCase();let nama=document.getElementById('fNama').value.trim();let plat=document.getElementById('fPlat').value.trim().toUpperCase();let mobil=document.getElementById('fMobil').value.trim();let mekanik=document.getElementById('fMekanik').value.trim();let kode=document.getElementById('fKode').value.trim().toUpperCase();let qty=Number(document.getElementById('fQty').value||0);let harga=Number(document.getElementById('fHarga').value||0);let catatan=document.getElementById('fCatatan').value.trim();
+  if(jenisTrx=='Customer' && !document.getElementById('fCustomerSelect').value){alert('Pilih Customer dari dropdown dulu beb!');return;}
+  if(!tanggal){alert('Isi Tanggal dulu beb!');return;}if(!noWO){alert('Isi No WO dulu beb!');return;}if(!nama){alert('Isi Nama Customer dulu beb!');return;}if(!plat){alert('Isi No Polisi dulu beb!');return;}if(!mobil){alert('Isi Jenis Mobil dulu beb!');return;}if(!kode){alert('Isi Kode Spare Part dulu beb! Klik 2x kolom nya beb!');return;}let b=getMaster().find(x=>x.kode==kode);if(!b){alert('Kode '+kode+' nggak ketemu di Master beb!');return;}if(qty<1){alert('Jumlah Brg minimal 1 beb!');return;}let total=qty*harga;let master=getMaster();let isJasa=b.tipe=='Jasa';let stokTersedia=b.stok;if(!isJasa){if(editId){let lama=getTrx().find(x=>x.id==editId);if(lama && lama.kode==kode) stokTersedia+=lama.qty;}if(qty>stokTersedia){alert('Stok '+b.nama+' nggak cukup beb!\nStok: '+stokTersedia+'\nMau ambil: '+qty);return;}}let trx=getTrx();let tanggalTampil=new Date(tanggal+'T00:00:00').toLocaleDateString('id-ID');let idBaru=editId||Date.now();let customerId=jenisTrx=='Customer'?document.getElementById('fCustomerSelect').value:null;
+if(editId){let lama=trx.find(x=>x.id==editId);if(lama){let bm=master.find(x=>x.kode==lama.kode);if(bm && bm.tipe!='Jasa') bm.stok+=lama.qty;}let idx=trx.findIndex(x=>x.id==editId);let statusLama=getStatus(trx[idx]);trx[idx]={id:editId,noWO:noWO,tanggal:tanggal,tanggalTampil:tanggalTampil,nama:nama,plat:plat,mobil:mobil,mekanik:mekanik,kode:kode,namaPart:b.nama,service:b.nama,parts:[{kode:kode,nama:b.nama,harga:harga,qty:qty,subtotal:total}],qty:qty,harga:harga,total:total,hargaNum:total,jenis:jenisTrx,catatan:catatan,customerId:customerId,status:statusLama,sudahSelesai:statusLama!='progress'};saveTrx(trx);}else{trx.push({id:idBaru,noWO:noWO,tanggal:tanggal,tanggalTampil:tanggalTampil,nama:nama,plat:plat,mobil:mobil,mekanik:mekanik,kode:kode,namaPart:b.nama,service:b.nama,parts:[{kode:kode,nama:b.nama,harga:harga,qty:qty,subtotal:total}],qty:qty,harga:harga,total:total,hargaNum:total,jenis:jenisTrx,catatan:catatan,customerId:customerId,status:'progress',sudahSelesai:false});saveTrx(trx);}
+if(!isJasa){
+  let bm2=master.find(x=>x.kode==kode);if(bm2) bm2.stok-=qty;saveMaster(master);
+  if(editId){let kartuLama=getKartu().filter(x=>String(x.refId)!=String(editId));setKartu(kartuLama);}
+  let sisaBaru=master.find(x=>x.kode==kode)?Number(master.find(x=>x.kode==kode).stok||0):0;
+  catatKartuStok({kode:kode,nama:b.nama,jenis:'KELUAR',jumlah:qty,tanggal:tanggal,keterangan:'Transaksi '+noWO+' - '+nama+' ('+plat+') beb!',refId:idBaru,refNo:noWO,sisa:sisaBaru});
+}
+let namaS=nama,platS=plat,mobilS=mobil,mekanikS=mekanik,woS=noWO,tglS=tanggal,catS=catatan,jenisS=jenisTrx,custS=customerId;editId=null;document.getElementById('fKode').value='';document.getElementById('fNamaPart').value='';document.getElementById('fQty').value=1;document.getElementById('fHarga').value=0;document.getElementById('fNama').value=namaS;document.getElementById('fPlat').value=platS;document.getElementById('fMobil').value=mobilS;document.getElementById('fMekanik').value=mekanikS;document.getElementById('fNoWO').value=woS;document.getElementById('fTanggal').value=tglS;document.getElementById('fCatatan').value=catS;setJenis(jenisS);if(jenisS=='Customer' && custS){loadCustomerDropdown(custS);document.getElementById('fCustomerSelect').value=custS;}document.getElementById('btnSimpan').innerText='✅ Tambah Ke Tabel';document.getElementById('btnBatalEdit').style.display='none';document.getElementById('formStatus').innerText='✅ '+kode+' masuk tabel beb! Tambah barang lagi beb!';hitungSubtotalForm();renderTrx();}
+function klikBarisTrx(id,ev){if(ev && ev.target.closest('button')) return;let t=getTrx().find(x=>x.id==id);if(getStatus(t)!='progress'){alert('Ini udah '+getStatus(t)+' beb! Nggak bisa diedit dari sini beb! Cek di filter nya beb!');return;}editTrx(id);}
+function editTrx(id){let t=getTrx().find(x=>x.id==id);if(!t) return;if(getStatus(t)!='progress'){alert('Udah '+getStatus(t)+' beb, nggak bisa diedit beb!');return;}editId=id;jenisTrx=t.jenis;setJenis(jenisTrx);if(t.jenis=='Customer'){let c=getCustomer().find(x=>String(x.id)==String(t.customerId))||getCustomer().find(x=>x.nama==t.nama&&x.plat==t.plat);if(c){loadCustomerDropdown(c.id);document.getElementById('fCustomerSelect').value=c.id;}}document.getElementById('fTanggal').value=t.tanggal||buatTanggalHariIni();document.getElementById('fNoWO').value=t.noWO||'';document.getElementById('fNama').value=t.nama;document.getElementById('fPlat').value=t.plat;document.getElementById('fMobil').value=t.mobil;document.getElementById('fMekanik').value=t.mekanik||'';document.getElementById('fKode').value=t.kode||'';document.getElementById('fQty').value=t.qty||1;document.getElementById('fHarga').value=t.harga||0;document.getElementById('fCatatan').value=t.catatan||'';isiDariKode();document.getElementById('btnSimpan').innerText='✅ Update Baris Ini';document.getElementById('btnBatalEdit').style.display='block';document.getElementById('formStatus').innerText='✏️ Baris diklik beb, info udah pindah ke kiri beb!';document.querySelectorAll('#tbodyTrx tr').forEach(r=>r.classList.remove('active-row'));let row=document.querySelector('#tbodyTrx tr[data-id="'+id+'"]');if(row) row.classList.add('active-row');}
+function tambahSparepartKeWO(id,ev){if(ev) ev.stopPropagation();let t=getTrx().find(x=>x.id==id);if(!t) return;if(getStatus(t)!='progress'){alert('Ini udah '+getStatus(t)+' beb! Nggak bisa ditambahin lagi beb!');return;}editId = null;jenisTrx = t.jenis || 'Reguler'; setJenis(jenisTrx);if(t.jenis=='Customer'){let c=getCustomer().find(x=>String(x.id)==String(t.customerId))||getCustomer().find(x=>x.nama==t.nama&&x.plat==t.plat);if(c){loadCustomerDropdown(c.id);document.getElementById('fCustomerSelect').value=c.id;}}document.getElementById('fTanggal').value = t.tanggal || buatTanggalHariIni();document.getElementById('fNoWO').value = t.noWO || '';document.getElementById('fNama').value = t.nama || '';document.getElementById('fPlat').value = t.plat || '';document.getElementById('fMobil').value = t.mobil || '';document.getElementById('fMekanik').value = t.mekanik || '';document.getElementById('fCatatan').value = t.catatan || '';document.getElementById('fKode').value = '';document.getElementById('fNamaPart').value = '';document.getElementById('fQty').value = 1;document.getElementById('fHarga').value = 0;hitungSubtotalForm();document.getElementById('btnSimpan').innerText = '✅ Tambah Ke Tabel';document.getElementById('btnBatalEdit').style.display = 'none';document.getElementById('formStatus').innerText = '➕ Nambah sparepart ke '+t.noWO+' - '+t.nama+' beb! Isi kode nya di kiri beb!';document.querySelectorAll('#tbodyTrx tr').forEach(r=>r.classList.remove('active-row'));let row=document.querySelector('#tbodyTrx tr[data-id="'+id+'"]');if(row) row.classList.add('active-row');setTimeout(()=>{let inp=document.getElementById('fKode');inp.focus();inp.select();},150);}
+function hapusTrx(id,ev){if(ev) ev.stopPropagation();let trx=getTrx();let t=trx.find(x=>x.id==id);if(!confirm('Hapus baris '+(t.noWO||'')+' '+t.kode+' - '+t.namaPart+' beb?\nData hilang permanen beb! Stok dibalikin beb!')) return;let master=getMaster();let b=master.find(x=>x.kode==t.kode);if(b && b.tipe!='Jasa') b.stok+=(t.qty||0);saveMaster(master);hapusKartuByRef(id);saveTrx(trx.filter(x=>x.id!=id));if(editId==id) resetForm();else renderTrx();}
+function selesaikanWO(){let wo=document.getElementById('fNoWO').value.trim().toUpperCase();if(!wo){alert('Isi No WO dulu beb!');return;}let trx=getTrx();let list=trx.filter(x=>x.noWO==wo && getStatus(x)=='progress');if(list.length==0){alert('WO '+wo+' nggak ada yang On Progress beb!');return;}if(!confirm('Tandai SELESAI BELUM BAYAR semua baris WO '+wo+' beb? Total '+list.length+' baris beb!\n\nData nya PINDAH ke Selesai.html / Kasir beb, di Transaksi jadi KE-HIDE beb, tapi NGGAK KEHAPUS beb!')) return;trx.forEach(x=>{if(x.noWO==wo && getStatus(x)=='progress'){x.status='selesai';x.sudahSelesai=true;x.tanggalSelesai=new Date().toLocaleDateString('id-ID');x.waktuSelesai=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}});saveTrx(trx);renderTrx();alert('WO '+wo+' udah Selesai Belum Bayar beb! ✅ Cek di Selesai.html beb! Di Transaksi udah ke-hide beb!');}
+function selesaikanDanBayarWO(){let wo=document.getElementById('fNoWO').value.trim().toUpperCase();if(!wo){alert('Isi No WO dulu beb!');return;}let trx=getTrx();let list=trx.filter(x=>x.noWO==wo && getStatus(x)=='progress');if(list.length==0){alert('WO '+wo+' nggak ada yang On Progress beb! Mungkin udah Selesai / Lunas beb, cek filter SEMUA beb!');return;}let total=list.reduce((a,b)=>a+Number(b.total||0),0);let bayar=prompt('SELESAI + BAYAR WO '+wo+' beb!\nTotal: '+rp(total)+'\n\nMasukkan jumlah bayar beb:',total);if(bayar===null) return;bayar=Number(bayar||0);if(bayar<total){alert('Bayar nya kurang beb!');return;}if(!confirm('Langsung LUNAS WO '+wo+' beb? NGGAK masuk Selesai.html beb! Di Transaksi jadi KE-HIDE beb, tapi data nya MASIH ADA beb, cek filter LUNAS / SEMUA beb!')) return;trx.forEach(x=>{if(x.noWO==wo && getStatus(x)=='progress'){x.status='lunas';x.sudahSelesai=true;x.statusBayar='Lunas';x.tanggalBayar=new Date().toLocaleDateString('id-ID');x.jamBayar=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});x.jumlahBayar=bayar;x.kembalian=bayar-total;x.metodeBayar='Cash';}});saveTrx(trx);renderTrx();alert('WO '+wo+' LUNAS beb! 💰 Kembalian: '+rp(bayar-total)+'\nDi Transaksi udah ke-hide beb, cek filter LUNAS beb!');}
+function cetakStrukWO(woDariBaris){alert('Nota SKIP dulu beb, sesuai omongan beb! Kita olah logika dulu beb!');}
+function cetakTransaksi(){let cari=(document.getElementById('cariTrx').value||'').toLowerCase();let jenis=document.getElementById('filterJenisTrx').value;let data=getTrx();if(lihatData=='progress') data=data.filter(x=>getStatus(x)=='progress');if(lihatData=='selesai') data=data.filter(x=>getStatus(x)=='selesai');if(lihatData=='lunas') data=data.filter(x=>getStatus(x)=='lunas');if(cari) data=data.filter(x=>((x.noWO||'')+' '+x.nama+' '+x.plat+' '+x.mobil+' '+(x.kode||'')+' '+(x.namaPart||'')).toLowerCase().includes(cari));if(jenis!='Semua') data=data.filter(x=>x.jenis==jenis);if(data.length==0){alert('Nggak ada data buat di print beb!');return;}let total=data.reduce((a,b)=>a+Number(b.total||0),0);let rows=data.map((d)=>{let c='border:1px solid #000;padding:6px;';return '<tr><td style="'+c+'">'+(d.tanggalTampil||'-')+'</td><td style="'+c+'">'+(d.noWO||'-')+'</td><td style="'+c+'">'+d.nama+'<br><small>'+d.plat+' • '+d.mobil+'</small></td><td style="'+c+'">'+d.kode+' - '+(d.namaPart||'')+'</td><td style="'+c+'text-align:right">'+d.qty+'</td><td style="'+c+'text-align:right">'+rpNota(d.harga)+'</td><td style="'+c+'text-align:right">'+rpNota(d.total)+'</td></tr>'}).join('');document.getElementById('printArea').innerHTML='<div><h2 style="text-align:center;border:none">PAN JEPUN OSS - LAPORAN TRANSAKSI '+lihatData.toUpperCase()+'</h2><p>Tanggal Print : '+new Date().toLocaleDateString('id-ID')+' • Filter : '+jenis+' • Cari : '+(document.getElementById('cariTrx').value||'-')+'</p><table style="width:100%;border-collapse:collapse"><thead><tr><th style="border:1px solid #000;padding:6px;text-align:left">Tgl</th><th style="border:1px solid #000;padding:6px;text-align:left">No WO</th><th style="border:1px solid #000;padding:6px;text-align:left">Nama Customer</th><th style="border:1px solid #000;padding:6px;text-align:left">Nama Spa</th><th style="border:1px solid #000;padding:6px;text-align:right">Jumlah</th><th style="border:1px solid #000;padding:6px;text-align:right">Harga Jual</th><th style="border:1px solid #000;padding:6px;text-align:right">Total</th></tr></thead><tbody>'+rows+'</tbody></table><p style="display:flex;justify-content:space-between"><b>TOTAL '+lihatData.toUpperCase()+'</b><b>'+rpNota(total)+'</b></p></div>';window.print();}
+function renderTrx(){let all=getTrx();let countProgress=all.filter(x=>getStatus(x)=='progress').length;let countSelesai=all.filter(x=>getStatus(x)=='selesai').length;let countLunas=all.filter(x=>getStatus(x)=='lunas').length;document.getElementById('countProgress').innerText=countProgress;document.getElementById('countSelesai').innerText=countSelesai;document.getElementById('countLunas').innerText=countLunas;document.getElementById('countSemua').innerText=all.length;let cari=(document.getElementById('cariTrx').value||'').toLowerCase();let jenis=document.getElementById('filterJenisTrx').value;let cariWO=(document.getElementById('cariWO')?document.getElementById('cariWO').value.trim().toUpperCase():'');let data=all;if(lihatData=='progress') data=data.filter(x=>getStatus(x)=='progress');if(lihatData=='selesai') data=data.filter(x=>getStatus(x)=='selesai');if(lihatData=='lunas') data=data.filter(x=>getStatus(x)=='lunas');if(cari) data=data.filter(x=>((x.noWO||'')+' '+x.nama+' '+x.plat+' '+x.mobil+' '+(x.kode||'')+' '+(x.namaPart||'')+' '+(x.service||'')).toLowerCase().includes(cari));if(jenis!='Semua') data=data.filter(x=>x.jenis==jenis);if(cariWO) data=data.filter(x=>(x.noWO||'').toUpperCase().includes(cariWO));let infoEl=document.getElementById('infoWO');if(infoEl){if(cariWO && data.length>0){let totalWO=data.reduce((a,b)=>a+Number(b.total||0),0);let namaWO=data[0].nama||'';let platWO=data[0].plat||'';infoEl.style.display='flex';document.getElementById('infoWOTeks').innerHTML='<b style="color:#ff9d00">'+cariWO+'</b> • '+namaWO+' • '+platWO+' • <b>'+data.length+' baris</b> • Total: <b style="color:#ff9d00;font-size:14px">'+rp(totalWO)+'</b>';}else if(cariWO && data.length==0){infoEl.style.display='flex';document.getElementById('infoWOTeks').innerHTML='WO <b style="color:#ff9d00">'+cariWO+'</b> nggak ketemu di filter '+lihatData.toUpperCase()+' beb! Coba klik SEMUA beb!';}else{infoEl.style.display='none';}}let tbody=document.getElementById('tbodyTrx');document.getElementById('jmlTrx').innerText='('+data.length+' baris - '+lihatData.toUpperCase()+')';let totalAll=data.reduce((a,b)=>a+Number(b.total||0),0);document.getElementById('tTotal').innerText=rp(totalAll);document.getElementById('labelTotal').innerText=lihatData=='progress'?'TOTAL ON PROGRESS':lihatData=='selesai'?'TOTAL SELESAI BELUM BAYAR':lihatData=='lunas'?'TOTAL LUNAS / SELESAI BAYAR':'TOTAL SEMUA';if(data.length==0){tbody.innerHTML='<tr><td colspan="9" style="text-align:center;padding:40px;color:#8aa8bb">Nggak ada data '+lihatData.toUpperCase()+' beb!<br>Coba klik SEMUA beb!</td></tr>';}else{tbody.innerHTML=data.map(t=>{let s=getStatus(t);let aktif=(t.id==editId)?' active-row':'';let aksi='';if(s=='progress'){aksi='<button class="btn blue" onclick="editTrx('+t.id+')">✏️</button> ';}else if(s=='selesai'){aksi='<span style="font-size:11px;color:#ff8a00;font-weight:700">SELESAI ✅</span> ';}else{aksi='<span style="font-size:11px;color:#2ecc71;font-weight:700">LUNAS ✅</span> ';}if(s=='progress'){aksi+='<button class="btn purple" onclick="event.stopPropagation();cetakStrukWO(\''+(t.noWO||'')+'\')" title="Cetak Nota - SKIP dulu beb">🧾</button> <button class="btn orange" onclick="tambahSparepartKeWO('+t.id+',event)">➕ Sparepart</button> <button class="btn red" onclick="hapusTrx('+t.id+',event)">🗑️</button>';}else{aksi+='<button class="btn purple" onclick="event.stopPropagation();cetakStrukWO(\''+(t.noWO||'')+'\')" title="Cetak Nota - SKIP dulu beb">🧾</button> <button class="btn red" onclick="hapusTrx('+t.id+',event)">🗑️</button>';}return '<tr data-id="'+t.id+'" class="'+aktif+'" onclick="klikBarisTrx('+t.id+',event)"><td style="white-space:nowrap">'+(t.tanggalTampil||t.tanggal||'-')+'</td><td><b style="color:#ff9d00">'+(t.noWO||'-')+'</b></td><td><b>'+t.nama+'</b><br><span style="color:#8aa8bb">'+t.plat+' • '+t.mobil+' • '+(t.jenis||'')+'</span></td><td><b>'+(t.kode||'')+'</b> - '+(t.namaPart||t.service||'')+'</td><td class="right">'+(t.qty||0)+'</td><td class="right">'+rp(t.harga||0)+'</td><td class="right"><b style="color:#ff9d00">'+rp(t.total||0)+'</b></td><td>'+badgeStatus(s)+'</td><td style="white-space:nowrap">'+aksi+'</td></tr>';}).join('');}}
+setJenis('Reguler');document.getElementById('fNoWO').value=buatNoWO();document.getElementById('fTanggal').value=buatTanggalHariIni();document.getElementById('fQty').value=1;hitungSubtotalForm();renderTrx();
+window.addEventListener('storage',()=>{renderTrx();loadCustomerDropdown();});
+</script>
+</body>
+</html>

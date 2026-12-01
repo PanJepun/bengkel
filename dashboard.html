@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - PAN JEPUN OSS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#0b1e2e;color:#fff;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:230px;background:#0a2536;padding:10px 8px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.logo .ico{width:38px;height:38px;background:#ff8a00;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.logo b{font-size:14px;line-height:1.1;display:block}.logo span{font-size:10px;color:#9fb8c8}
+.menu-btn{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:none;color:#cbd5e1;padding:7px 10px;border-radius:8px;cursor:pointer;text-align:left;font-size:12.5px;margin-bottom:2px}
+.menu-btn:hover{background:#12344a;color:#fff}
+.menu-btn.active{background:#ff8a00;color:#fff;font-weight:800}
+.menu-btn.active span{color:#fff}
+.menu-btn span{color:#9fb8c8;font-size:10.5px}
+.side-title{font-size:10px;color:#6b8a9e;letter-spacing:1px;margin:10px 0 5px;padding:0 10px}
+.main{flex:1;padding:12px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.top h1{font-size:22px;line-height:1}.top p{font-size:11px;color:#9fb8c8;margin-top:2px}
+.btn{padding:7px 12px;border-radius:20px;border:none;font-weight:800;font-size:11.5px;cursor:pointer;white-space:nowrap}.orange{background:#ff8a00;color:#fff}.dark{background:#12344a;color:#fff;border:1px solid #24455c}.green{background:#2ecc71;color:#fff}.red{background:#ff4444;color:#fff}.blue{background:#2196f3;color:#fff}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.card{background:#12344a;border-radius:12px;padding:10px}
+.card h3{font-size:11px;color:#9fb8c8;margin-bottom:5px;font-weight:700}
+.big{font-size:23px;font-weight:900;line-height:1.1}.small{font-size:10.5px;color:#9fb8c8;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#9fb8c8;padding:6px;border-bottom:1px solid #24455c;font-size:11px}td{padding:6px;border-bottom:1px solid #1e3a4f}
+.pill{padding:2px 7px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}.pill-green{background:#2ecc71;color:#fff}.pill-orange{background:#ff8a00;color:#fff}.pill-red{background:#ff4444;color:#fff}.pill-blue{background:#2196f3;color:#fff}
+.menu-group{margin-bottom:2px}
+.menu-group-head{display:flex;align-items:center;gap:8px;width:100%;background:#12344a;border:none;color:#fff;padding:7px 10px;border-radius:8px;cursor:pointer;text-align:left;font-size:12.5px;font-weight:700}
+.menu-group-head:hover{background:#1a4a6b}
+.menu-group-head span{color:#9fb8c8;font-size:10.5px}
+.menu-group-head .arrow{margin-left:auto;font-size:10px;transition:transform .2s}
+.menu-group.collapsed .arrow{transform:rotate(-90deg)}
+.menu-sub{margin:2px 0 2px 10px;border-left:2px solid #24455c;padding-left:6px;display:flex;flex-direction:column;gap:1px}
+.menu-group.collapsed .menu-sub{display:none}
+.menu-sub .menu-btn{font-size:12px;padding:6px 8px}
+input,select{width:100%;background:#0b1e2e;border:1px solid #24455c;color:#fff;padding:7px 10px;border-radius:8px;outline:none;font-size:12px}
+@media(max-width:900px){.sidebar{display:none}.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+/* === TAMBAHAN BEB - WARNING BOOKING HARI INI DI TENGAH LAYAR BEB! JANGAN DIHAPUS BEB! === */
+.booking-warning-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
+.booking-warning-overlay.show{display:flex}
+.booking-warning-box{background:#12344a;border:3px solid #ff4444;border-radius:16px;padding:0;width:100%;max-width:480px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:bookingPop .25s ease}
+@keyframes bookingPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.booking-warning-head{background:#ff4444;padding:14px 16px;text-align:center}
+.booking-warning-head b{font-size:18px;display:block}
+.booking-warning-head span{font-size:12px;color:#ffe0e0}
+.booking-warning-body{padding:14px 16px;overflow-y:auto}
+.booking-warning-item{background:#0b1e2e;border:1px solid #ff8a00;border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.booking-warning-item b{font-size:14px}
+.booking-warning-item small{font-size:11px;color:#9fb8c8;display:block;margin-top:2px;line-height:1.4}
+.booking-warning-foot{padding:12px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid #24455c}
+</style>
+</head>
+<body>
+<div class="layout">
+<div class="sidebar">
+<div class="logo"><div class="ico">🔧</div><div><b>PAN JEPUN OSS</b><span>Bengkel Mobil<br>Sawan, Bali</span></div></div>
+<div class="side-title">MENU UTAMA</div>
+<button class="menu-btn active" onclick="location.href='dashboard.html'">🏠 Dashboard <span>• Ringkasan</span></button>
+<button class="menu-btn" onclick="location.href='transaksi.html'">💰 Transaksi <span>• WO Service</span></button>
+
+<button class="menu-btn" onclick="location.href='wl.html'">📅 Waiting List <span>• Antrean</span></button>
+
+<button class="menu-btn" onclick="location.href='booking.html'">📅 Booking <span>• Janji Service</span></button>
+<button class="menu-btn" onclick="location.href='pembelian.html'">🛒 Pembelian <span>• Stok Masuk</span></button>
+<div class="menu-group" id="groupMaster">
+<button class="menu-group-head" onclick="toggleMaster()">📦 MASTER <span>• Barang / Sup / Cus</span><span class="arrow">▼</span></button>
+<div class="menu-sub">
+<button class="menu-btn" onclick="location.href='master.html'">📂 Semua Master <span>• Hub Master</span></button>
+<button class="menu-btn" onclick="location.href='mstrbg.html'">📦 Master Barang <span>• Jasa + Barang</span></button>
+<button class="menu-btn" onclick="location.href='supplier.html'">🏭 Supplier <span>• Toko / Supplier</span></button>
+<button class="menu-btn" onclick="location.href='customer.html'">👤 Customer <span>• Pelanggan</span></button>
+</div>
+</div>
+<button class="menu-btn" onclick="location.href='kartu.html'">📋 Kartu Stok <span>• Mutasi Stok</span></button>
+<div class="side-title">KEUANGAN</div>
+<button class="menu-btn" onclick="location.href='pettycash.html'">💰 Petty Cash <span>• Petty Cash</span></button>
+<button class="menu-btn" onclick="location.href='selesai.html'">✅ Kasir <span>• Bayar / Lunas</span></button>
+<button class="menu-btn" onclick="location.href='hutang.html'">💳 Hutang <span>• Ke Supplier</span></button>
+<button class="menu-btn" onclick="location.href='piutang.html'">💰 Piutang <span>• Dari Customer</span></button>
+<button class="menu-btn" onclick="location.href='laporan.html'">📊 Laporan <span>• Omset / Laba</span></button>
+<button class="menu-btn" onclick="location.href='rekap.html'">🧾 Rekap <span>• Semua Transaksi</span></button>
+<div class="side-title">SISTEM</div>
+<button class="menu-btn" onclick="location.href='tools.html'">⚙️ Tools <span>• Backup / Reset</span></button>
+<div style="background:#0e2a3d;border-radius:10px;padding:10px;margin-top:10px">
+<div style="font-size:11px;color:#9fb8c8">Status Bengkel</div>
+<div style="font-size:12px;font-weight:800;margin-top:3px">🟢 BUKA • Sawan, Bali</div>
+<div style="font-size:11px;color:#9fb8c8;margin-top:3px">Senin - Sabtu<br>08:00 - 17:00 WITA</div>
+</div>
+</div>
+<div class="main">
+<div class="top">
+<div><h1>Dashboard</h1><p id="tglHariIni">Ringkasan Senin, 30 November 2026 beb.</p></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button class="btn dark" onclick="exportBackup()">💾 Backup</button>
+<button class="btn orange" onclick="location.href='transaksi.html'">+ Transaksi Baru</button>
+</div>
+</div>
+<div style="position:relative;width:100%;height:480px;border-radius:12px;overflow:hidden;margin:8px 0;background:#000;box-shadow:0 4px 16px rgba(0,0,0,.35)">
+  <video id="heroVideo" autoplay muted loop playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">
+    <source src="BENGKELKU.mp4" type="video/mp4">
+  </video>
+  <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.10) 60%);pointer-events:none"></div>
+  <div style="position:absolute;left:14px;bottom:12px;color:#fff;pointer-events:none">
+    <div style="font-size:16px;font-weight:900;line-height:1.1">🔧 PAN JEPUN - Bengkel Mobil Sawan, Bali</div>
+    <div style="font-size:11px;color:#E5E7EB;margin-top:3px">Orang lagi service mobil di bengkel beb! • Service - Sparepart - Booking</div>
+    <div id="namaVideo" style="font-size:11px;color:#ff9d00;margin-top:3px;font-weight:800">🎥 Sedang main: BENGKELKU.mp4</div>
+  </div>
+  <div style="position:absolute;top:10px;right:12px;background:rgba(0,0,0,.55);color:#fff;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;border:1px solid rgba(255,255,255,.3)">🔴 BENGKEL BUKA</div>
+  <div style="position:absolute;bottom:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+    <button onclick="document.getElementById('inputGantiVideo').click()" style="background:#ff8a00;color:#fff;border:none;padding:6px 10px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer">🎥 Ganti Video</button>
+    <button onclick="videoBerikutnya()" style="background:#2196f3;color:#fff;border:none;padding:6px 10px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer">⏭️ Berikutnya</button>
+    <button onclick="videoAwal()" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 10px;border-radius:20px;font-weight:700;font-size:11px;cursor:pointer">🔄 Awal</button>
+    <button id="btnVideo" onclick="let v=document.getElementById('heroVideo');if(v.paused){v.play();this.innerText='⏸️ Pause';}else{v.pause();this.innerText='▶️ Play';}" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);padding:6px 12px;border-radius:20px;font-weight:700;font-size:11px;cursor:pointer">⏸️ Pause</button>
+  </div>
+  <input type="file" id="inputGantiVideo" accept="video/*" multiple style="display:none" onchange="gantiVideo(event)">
+</div>
+<div class="grid4">
+<div class="card"><h3>📈 TOTAL OMSET LUNAS</h3><div class="big" style="color:#ff9d00" id="omsetLunas">Rp 0</div><div class="small" id="omsetLunasSub">0 transaksi lunas beb!</div><div class="small" style="color:#2ecc71" id="omsetLunasBulan">Bulan ini: Rp 0</div></div>
+<div class="card"><h3>🚗 TRANSAKSI AKTIF</h3><div class="big" id="trxAktif">0</div><div class="small">WO belum selesai beb!</div><div class="small" style="color:#ff8a00" id="trxAktifTotal">Nilai: Rp 0</div></div>
+<div class="card"><h3>📅 BOOKING AKTIF</h3><div class="big" id="bookingAktif">0</div><div class="small">Janji service beb!</div><div class="small" style="color:#ff8a00" id="bookingHariIni">Hari ini: 0</div></div>
+<div class="card"><h3>✅ MOBIL SUDAH BAYAR</h3><div class="big" style="color:#2ecc71" id="mobilBayar">0</div><div class="small">Lunas hari ini beb!</div><div class="small" style="color:#2ecc71" id="mobilBayarTotal">Hari ini: Rp 0</div></div>
+</div>
+<div class="grid4">
+<div class="card" style="border:1px solid #ff8a00;cursor:pointer" onclick="document.getElementById('wlSection').scrollIntoView({behavior:'smooth'})"><h3>⏳ WL ANTRIAN - WAITING LIST BENERAN</h3><div class="big" style="color:#ff8a00" id="wlAntrian">0</div><div class="small">Customer datang, mekanik sibuk semua beb!</div><div class="small" style="color:#ff8a00" id="wlAntrianSub">Klik buat lihat antrian beb! →</div></div>
+<div class="card" style="cursor:pointer" onclick="location.href='master.html'"><h3>📦 MASTER BARANG</h3><div class="big" id="masterBarang">0</div><div class="small" id="masterBarangSub">0 Jasa • 0 Barang beb!</div><div class="small" style="color:#2196f3" id="masterLain">🏭 0 Supplier • 👤 0 Customer beb! Klik Master beb! →</div></div>
+<div class="card"><h3>💰 NILAI STOK</h3><div class="big" style="color:#ff9d00" id="nilaiStok">Rp 0</div><div class="small">HPP x Jumlah beb!</div><div class="small" style="color:#2ecc71" id="nilaiStokJual">Nilai jual: Rp 0</div></div>
+<div class="card"><h3>⚠️ STOK MENIPIS</h3><div class="big" style="color:#ff4444" id="stokMenipis">0</div><div class="small" id="stokMenipisSub">0 menipis • 0 habis beb!</div><div class="small" style="color:#ff4444">Cek di bawah beb!</div></div>
+</div>
+<div class="card" id="wlSection" style="margin-bottom:8px;border:1px solid #ff8a00">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h3 style="font-size:13px;color:#fff;margin:0">⏳ WAITING LIST - Customer Datang, Mekanik Sibuk Semua Beb! <span id="jmlWL" style="color:#ff9d00"></span></h3><span id="statusMekanik" style="font-size:11px;color:#9fb8c8"></span></div>
+<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+<input id="wlNama" placeholder="Nama customer beb" style="flex:1;min-width:140px">
+<input id="wlPlat" placeholder="Plat beb - DK 1234 AB" style="flex:1;min-width:130px;text-transform:uppercase">
+<input id="wlKeluhan" placeholder="Keluhan / mau service apa beb?" style="flex:2;min-width:180px">
+<input id="wlJam" type="time" style="width:115px">
+<button class="btn orange" onclick="tambahWL()">➕ Masuk WL</button>
+</div>
+<p style="font-size:11px;color:#8aa8bb;margin-top:5px">Kalau mekanik sibuk semua beb, customer masuk sini dulu beb! Kalau ada mekanik kosong beb, klik <b style="color:#2ecc71">▶️ Jadi WO</b> beb, langsung pindah ke Transaksi beb, Nama + Plat + Keluhan nya keisi otomatis beb!</p>
+<div style="overflow:auto;margin-top:6px"><table><thead><tr><th>Jam Datang</th><th>Customer</th><th>Plat</th><th>Keluhan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tbodyWL"></tbody></table></div>
+</div>
+<div class="grid4">
+<div class="card" style="border:1px solid #2196f3;cursor:pointer" onclick="location.href='pembelian.html'"><h3>🛒 TOTAL PEMBELIAN</h3><div class="big" style="color:#2196f3" id="totalPembelian">Rp 0</div><div class="small" id="totalPembelianSub">0 pembelian beb!</div><div class="small" style="color:#2196f3" id="totalPembelianBulan">Bulan ini: Rp 0</div></div>
+<div class="card" style="border:1px solid #ff4444;cursor:pointer" onclick="location.href='hutang.html'"><h3>💳 HUTANG SUPPLIER</h3><div class="big" style="color:#ff4444" id="totalHutang">Rp 0</div><div class="small" id="totalHutangSub">0 hutang belum lunas beb!</div><div class="small" style="color:#ff4444" id="totalHutangJatuh">Jatuh tempo: 0 beb! Klik →</div></div>
+<div class="card" style="border:1px solid #2ecc71;cursor:pointer" onclick="location.href='piutang.html'"><h3>💰 PIUTANG CUSTOMER</h3><div class="big" style="color:#2ecc71" id="totalPiutang">Rp 0</div><div class="small" id="totalPiutangSub">0 piutang belum lunas beb!</div><div class="small" style="color:#2ecc71" id="totalPiutangBulan">Bulan ini: Rp 0 • Klik →</div></div>
+<div class="card" style="border:1px solid #ff9d00;cursor:pointer" onclick="location.href='kartu.html'"><h3>📋 KARTU STOK</h3><div class="big" style="color:#ff9d00" id="totalKartu">0</div><div class="small" id="totalKartuSub">0 masuk • 0 keluar beb!</div><div class="small" style="color:#ff9d00">Klik buat lihat kartu stok beb! →</div></div>
+</div>
+<div class="grid2">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>🕒 TRANSAKSI TERBARU</h3><button class="btn dark" style="padding:4px 8px" onclick="location.href='transaksi.html'">Lihat Semua →</button></div>
+<div style="overflow:auto"><table><thead><tr><th>No WO</th><th>Customer</th><th>Plat</th><th style="text-align:right">Total</th><th>Status</th></tr></thead><tbody id="tbodyTerbaru"></tbody></table></div>
+</div>
+<div class="card"><h3>🏆 BARANG & LAYANAN POPULER</h3><div id="listPopuler" style="font-size:12px;line-height:1.5"></div></div>
+</div>
+<div class="grid2">
+<div class="card"><h3>⚠️ STOK MENIPIS & HABIS</h3><div id="listStokMenipis" style="font-size:12px;line-height:1.5"></div></div>
+<div class="card"><h3>📦 STOK TERBARU</h3><div id="listStokTerbaru" style="font-size:12px;line-height:1.5"></div></div>
+</div>
+<div class="grid2">
+<div class="card"><h3>💳 HUTANG TERBARU - BELUM LUNAS</h3><div id="listHutang" style="font-size:12px;line-height:1.5"></div></div>
+<div class="card"><h3>💰 PIUTANG TERBARU - BELUM LUNAS</h3><div id="listPiutang" style="font-size:12px;line-height:1.5"></div></div>
+</div>
+<p style="text-align:center;color:#6b8a9e;font-size:11px;margin-top:4px">PAN JEPUN OSS • Sawan, Bali • Suksma beb! 🙏</p>
+</div>
+</div>
+
+<!-- === TAMBAHAN BEB - WARNING BOOKING HARI INI, DI TENGAH LAYAR BEB! === -->
+<div id="bookingWarning" class="booking-warning-overlay" onclick="if(event.target==this) tutupBookingWarning()">
+<div class="booking-warning-box">
+<div class="booking-warning-head"><b>⚠️ ADA BOOKING HARI INI BEB!</b><span id="bookingWarningSub">Jangan sampai kelewat beb!</span></div>
+<div class="booking-warning-body"><div id="bookingWarningList"></div><p style="font-size:11px;color:#9fb8c8;text-align:center;margin-top:6px">Customer udah janji dateng hari ini beb! Siapin mekanik nya beb! 🙏</p></div>
+<div class="booking-warning-foot">
+<button class="btn dark" onclick="tutupBookingWarning()">Tutup</button>
+<button class="btn orange" onclick="location.href='booking.html'">📅 Lihat Booking →</button>
+</div>
+</div>
+</div>
+
+<script>
+function toggleMaster(){
+  let g=document.getElementById('groupMaster');
+  g.classList.toggle('collapsed');
+  try{localStorage.setItem('masterGroupCollapsed', g.classList.contains('collapsed')?'1':'0');}catch(e){}
+}
+try{if(localStorage.getItem('masterGroupCollapsed')=='1'){document.getElementById('groupMaster').classList.add('collapsed');}}catch(e){}
+let daftarVideo = [];
+let indexVideo = -1;
+function putarVideo(src, nama){
+  let v = document.getElementById('heroVideo');
+  v.src = src;v.muted = true;v.play().catch(function(){});
+  document.getElementById('namaVideo').innerText = '🎥 Sedang main: ' + nama;
+  document.getElementById('btnVideo').innerText = '⏸️ Pause';
+}
+function gantiVideo(e){
+  let files = e.target.files;if(!files || files.length == 0) return;daftarVideo = [];
+  for(let i=0;i<files.length;i++){ daftarVideo.push(files[i]); }
+  indexVideo = 0;let f = daftarVideo[0];
+  putarVideo(URL.createObjectURL(f), f.name + ' (1 dari ' + daftarVideo.length + ' beb)');
+  if(daftarVideo.length > 1){ alert('Siap beb! ' + daftarVideo.length + ' video ke-load beb! Klik ⏭️ Berikutnya buat ganti-ganti beb!'); }
+}
+function videoBerikutnya(){
+  if(daftarVideo.length == 0){ alert('Pilih video dulu beb! Klik 🎥 Ganti Video beb!'); return; }
+  indexVideo = (indexVideo + 1) % daftarVideo.length;let f = daftarVideo[indexVideo];
+  putarVideo(URL.createObjectURL(f), f.name + ' (' + (indexVideo+1) + ' dari ' + daftarVideo.length + ' beb)');
+}
+function videoAwal(){indexVideo = -1;putarVideo('BENGKELKU.mp4', 'BENGKELKU.mp4');}
+function rp(n){return 'Rp '+Number(n||0).toLocaleString('id-ID');}
+function getTrx(){return JSON.parse(localStorage.getItem('transaksiPanJepun')||'[]');}
+function getMaster(){return JSON.parse(localStorage.getItem('masterBarangPanJepun')||'[]');}
+function getBooking(){return JSON.parse(localStorage.getItem('bookingPanJepun')||'[]');}
+function getHPP(b){if(b.hpp!=null) return Number(b.hpp||0);return Number(b.harga||0);}
+function getWL(){return JSON.parse(localStorage.getItem('waitingListPanJepun')||'[]');}
+function saveWL(a){localStorage.setItem('waitingListPanJepun',JSON.stringify(a));}
+function tambahWL(){
+  let nama=document.getElementById('wlNama').value.trim();
+  let plat=document.getElementById('wlPlat').value.trim().toUpperCase();
+  let keluhan=document.getElementById('wlKeluhan').value.trim();
+  let jam=document.getElementById('wlJam').value || new Date().toTimeString().slice(0,5);
+  if(!nama){alert('Isi Nama Customer dulu beb!');return;}
+  if(!plat){alert('Isi Plat dulu beb!');return;}
+  let arr=getWL();
+  arr.push({id:Date.now(),nama:nama,plat:plat,keluhan:keluhan||'-',jam:jam,tanggal:new Date().toISOString().slice(0,10),status:'menunggu'});
+  saveWL(arr);
+  document.getElementById('wlNama').value='';document.getElementById('wlPlat').value='';document.getElementById('wlKeluhan').value='';
+  renderWL();render();
+  alert('Masuk Waiting List beb! ⏳\n'+nama+' - '+plat+'\nJam: '+jam+' beb!');
+}
+function renderWL(){
+  let data=getWL();
+  let jml=document.getElementById('jmlWL');if(jml) jml.innerText='('+data.length+' antri)';
+  let wlCard=document.getElementById('wlAntrian');if(wlCard) wlCard.innerText=data.length;
+  let wlSub=document.getElementById('wlAntrianSub');if(wlSub) wlSub.innerText=data.length==0?'Nggak ada yang ngantri beb! 🎉':'Antrian ke-1: '+(data[0].nama||'')+' - '+(data[0].plat||'')+' beb! Klik buat lihat beb! →';
+  let mekanikTotal=3;
+  let mekanikSibuk=getTrx().filter(x=>x.status!='lunas'&&!x.sudahSelesai).length;
+  let st=document.getElementById('statusMekanik');if(st) st.innerText='👨‍🔧 Mekanik: '+mekanikTotal+' orang • Lagi ngerjain: '+mekanikSibuk+' WO beb! '+(mekanikSibuk>=mekanikTotal?'🔴 SIBUK SEMUA - MASUK WL BEB!':'🟢 ADA YANG KOSONG BEB!');
+  let tbody=document.getElementById('tbodyWL');if(!tbody) return;
+  if(data.length==0){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#8aa8bb;padding:16px">Nggak ada yang ngantri beb! 🎉<br>Mekanik pada kosong beb!</td></tr>';return;}
+  tbody.innerHTML=data.map((w,i)=>{
+    return '<tr><td style="white-space:nowrap"><b style="color:#ff9d00">'+w.jam+'</b><br><small style="color:#9fb8c8">'+(w.tanggal||'')+'</small></td><td><b>'+w.nama+'</b><br><small style="color:#9fb8c8">Antrian ke-'+(i+1)+' beb!</small></td><td><b>'+w.plat+'</b></td><td>'+w.keluhan+'</td><td><span class="pill pill-orange">⏳ MENUNGGU</span></td><td style="white-space:nowrap"><button class="btn green" style="padding:4px 8px" onclick="wlJadiWO('+w.id+')">▶️ Jadi WO</button> <button class="btn red" style="padding:4px 8px" onclick="hapusWL('+w.id+')">🗑️</button></td></tr>';
+  }).join('');
+}
+function wlJadiWO(id){
+  let arr=getWL();let w=arr.find(x=>x.id==id);if(!w) return;
+  if(!confirm('Pindahin '+w.nama+' - '+w.plat+' ke WO beb?\nKeluhan: '+w.keluhan+'\n\nWL nya kehapus beb, pindah ke Transaksi beb!')) return;
+  localStorage.setItem('wlKeWO',JSON.stringify(w));
+  saveWL(arr.filter(x=>x.id!=id));
+  renderWL();render();
+  location.href='transaksi.html?dariWL=1';
+}
+function hapusWL(id){
+  let arr=getWL();let w=arr.find(x=>x.id==id);
+  if(!confirm('Hapus '+ (w?w.nama:'') +' dari Waiting List beb?\nCustomer nya batal / pulang beb?')) return;
+  saveWL(arr.filter(x=>x.id!=id));renderWL();render();
+}
+function render(){
+let trx=getTrx();let master=getMaster();let booking=getBooking();
+let today=new Date();let todayStr=today.toISOString().slice(0,10);let bulanStr=todayStr.slice(0,7);
+let hariArr=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];let bulanArr=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+document.getElementById('tglHariIni').innerText='Ringkasan '+hariArr[today.getDay()]+', '+today.getDate()+' '+bulanArr[today.getMonth()]+' '+today.getFullYear()+' beb.';
+let lunas=trx.filter(x=>x.status=='lunas'||x.sudahSelesai);
+let aktif=trx.filter(x=>x.status!='lunas'&&!x.sudahSelesai);
+let lunasBulan=lunas.filter(x=>(x.tanggal||'').slice(0,7)==bulanStr);
+let lunasHariIni=lunas.filter(x=>(x.tanggal||'').slice(0,10)==todayStr);
+document.getElementById('omsetLunas').innerText=rp(lunas.reduce((a,b)=>a+Number(b.total||0),0));
+document.getElementById('omsetLunasSub').innerText=lunas.length+' transaksi lunas beb!';
+document.getElementById('omsetLunasBulan').innerText='Bulan ini: '+rp(lunasBulan.reduce((a,b)=>a+Number(b.total||0),0));
+document.getElementById('trxAktif').innerText=aktif.length;
+document.getElementById('trxAktifTotal').innerText='Nilai: '+rp(aktif.reduce((a,b)=>a+Number(b.total||0),0));
+document.getElementById('bookingAktif').innerText=booking.length;
+document.getElementById('bookingHariIni').innerText='Hari ini: '+booking.filter(x=>(x.tanggal||'').slice(0,10)==todayStr).length;
+document.getElementById('mobilBayar').innerText=lunasHariIni.length;
+document.getElementById('mobilBayarTotal').innerText='Hari ini: '+rp(lunasHariIni.reduce((a,b)=>a+Number(b.total||0),0));
+let wlData=getWL();
+document.getElementById('wlAntrian').innerText=wlData.length;
+let jasa=master.filter(x=>x.tipe=='Jasa').length;let barang=master.filter(x=>x.tipe=='Barang');
+document.getElementById('masterBarang').innerText=master.length;
+document.getElementById('masterBarangSub').innerText=jasa+' Jasa • '+barang.length+' Barang beb!';
+let supplier=JSON.parse(localStorage.getItem('supplierPanJepun')||'[]');
+let customer=JSON.parse(localStorage.getItem('customerPanJepun')||'[]');
+document.getElementById('masterLain').innerText='🏭 '+supplier.length+' Supplier • 👤 '+customer.length+' Customer beb! Klik Master beb! →';
+let nilaiStok=barang.reduce((a,b)=>a+getHPP(b)*Number(b.stok||0),0);
+let nilaiJual=barang.reduce((a,b)=>a+Number(b.harga||0)*Number(b.stok||0),0);
+document.getElementById('nilaiStok').innerText=rp(nilaiStok);
+document.getElementById('nilaiStokJual').innerText='Nilai jual: '+rp(nilaiJual);
+let menipis=barang.filter(x=>x.stok>0&&x.stok<=5);let habis=barang.filter(x=>x.stok==0);
+document.getElementById('stokMenipis').innerText=menipis.length+habis.length;
+document.getElementById('stokMenipisSub').innerText=menipis.length+' menipis • '+habis.length+' habis beb!';
+let tb=document.getElementById('tbodyTerbaru');
+let terbaru=trx.slice().reverse().slice(0,5);
+if(terbaru.length==0){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#8aa8bb">Belum ada transaksi beb!</td></tr>';}
+else{tb.innerHTML=terbaru.map(x=>'<tr><td><b style="color:#ff9d00">'+(x.noWO||'-')+'</b></td><td>'+(x.nama||'-')+'</td><td>'+(x.plat||'-')+'</td><td style="text-align:right"><b>'+rp(x.total)+'</b></td><td>'+(x.status=='lunas'||x.sudahSelesai?'<span class="pill pill-green">✅ LUNAS</span>':'<span class="pill pill-orange">⏳ PROGRESS</span>')+'</td></tr>').join('');}
+let hit={};trx.forEach(x=>{let k=(x.namaPart||x.service||'').trim();if(k){hit[k]=(hit[k]||0)+1;}});
+let pop=Object.entries(hit).sort((a,b)=>b[1]-a[1]).slice(0,5);
+document.getElementById('listPopuler').innerHTML=pop.length==0?'<span style="color:#8aa8bb">Belum ada data beb!</span>':pop.map((p,i)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px dashed #24455c;padding:4px 0"><span>'+(i+1)+'. '+p[0]+'</span><b style="color:#ff9d00">'+p[1]+'x</b></div>').join('');
+let lm=document.getElementById('listStokMenipis');
+if(menipis.length==0&&habis.length==0){lm.innerHTML='<span style="color:#2ecc71">✅ Aman beb, stok cukup beb!</span>';}
+else{let h='';habis.forEach(b=>{h+='<div style="display:flex;justify-content:space-between;border-bottom:1px dashed #24455c;padding:4px 0"><span>❌ <b>'+b.kode+' - '+b.nama+'</b></span><span class="pill pill-red">HABIS</span></div>';});menipis.forEach(b=>{h+='<div style="display:flex;justify-content:space-between;border-bottom:1px dashed #24455c;padding:4px 0"><span>⚠️ <b>'+b.kode+' - '+b.nama+'</b></span><span class="pill pill-orange">Sisa '+b.stok+'</span></div>';});lm.innerHTML=h;}
+let ls=document.getElementById('listStokTerbaru');
+let terbaruStok=master.slice().reverse().slice(0,5);
+ls.innerHTML=terbaruStok.length==0?'<span style="color:#8aa8bb">Belum ada master beb!</span>':terbaruStok.map(b=>'<div style="display:flex;justify-content:space-between;border-bottom:1px dashed #24455c;padding:4px 0"><span><b style="color:#ff9d00">'+b.kode+'</b> - '+b.nama+'</span><span>'+(b.tipe=='Jasa'?'<span class="pill pill-blue">JASA</span>':'<span class="pill pill-green">Stok '+b.stok+'</span>')+'</span></div>').join('');
+let pembelian = JSON.parse(localStorage.getItem('pembelianPanJepun')||'[]');
+let hutang = JSON.parse(localStorage.getItem('hutangPanJepun')||'[]');
+let piutang = JSON.parse(localStorage.getItem('piutangPanJepun')||'[]');
+let kartu = JSON.parse(localStorage.getItem('kartuStokPanJepun')||'[]');
+let pembelianBulan = pembelian.filter(x=>(x.tanggal||'').slice(0,7)==bulanStr);
+document.getElementById('totalPembelian').innerText = rp(pembelian.reduce((a,b)=>a+Number(b.total||b.nilai||0),0));
+document.getElementById('totalPembelianSub').innerText = pembelian.length + ' pembelian beb!';
+document.getElementById('totalPembelianBulan').innerText = 'Bulan ini: ' + rp(pembelianBulan.reduce((a,b)=>a+Number(b.total||b.nilai||0),0));
+let hutangAktif = hutang.filter(x=>x.status!='lunas' && !x.lunas);
+document.getElementById('totalHutang').innerText = rp(hutangAktif.reduce((a,b)=>a+Number(b.sisa||b.total||b.nilai||0),0));
+document.getElementById('totalHutangSub').innerText = hutangAktif.length + ' hutang belum lunas beb!';
+document.getElementById('totalHutangJatuh').innerText = 'Jatuh tempo: ' + hutangAktif.filter(x=>x.jatuhTempo && x.jatuhTempo <= todayStr).length + ' beb! Klik →';
+let piutangAktif = piutang.filter(x=>x.status!='lunas' && !x.lunas);
+let piutangBulan = piutangAktif.filter(x=>(x.tanggal||'').slice(0,7)==bulanStr);
+document.getElementById('totalPiutang').innerText = rp(piutangAktif.reduce((a,b)=>a+Number(b.sisa||b.total||b.nilai||0),0));
+document.getElementById('totalPiutangSub').innerText = piutangAktif.length + ' piutang belum lunas beb!';
+document.getElementById('totalPiutangBulan').innerText = 'Bulan ini: ' + rp(piutangBulan.reduce((a,b)=>a+Number(b.sisa||b.total||b.nilai||0),0)) + ' • Klik →';
+let kartuMasuk = kartu.reduce((a,b)=>a+Number(b.masuk||0),0);
+let kartuKeluar = kartu.reduce((a,b)=>a+Number(b.keluar||0),0);
+document.getElementById('totalKartu').innerText = kartu.length;
+document.getElementById('totalKartuSub').innerText = kartuMasuk + ' masuk • ' + kartuKeluar + ' keluar beb!';
+let lh=document.getElementById('listHutang');
+let hTerbaru=hutangAktif.slice().reverse().slice(0,5);
+lh.innerHTML=hTerbaru.length==0?'<span style="color:#2ecc71">✅ Aman beb, nggak ada hutang beb!</span>':hTerbaru.map(h=>'<div style="display:flex;justify-content:space-between;border-bottom:1px dashed #24455c;padding:4px 0;cursor:pointer" onclick="location.href=\'hutang.html\'"><span>💳 <b>'+(h.noBeli||h.noNota||'-')+'</b> - '+(h.supplier||h.nama||'-')+' <span style="color:#9fb8c8;font-size:10px">Jt: '+(h.jatuhTempo||'-')+'</span></span><b style="color:#ff4444">'+rp(h.sisa||h.total||0)+'</b></div>').join('')+'<div style="text-align:right;margin-top:4px"><a href="hutang.html" style="color:#ff9d00;font-size:11px">Lihat Semua Hutang →</a></div>';
+let lp=document.getElementById('listPiutang');
+let pTerbaru=piutangAktif.slice().reverse().slice(0,5);
+lp.innerHTML=pTerbaru.length==0?'<span style="color:#2ecc71">✅ Aman beb, nggak ada piutang beb!</span>':pTerbaru.map(p=>'<div style="display:flex;justify-content:space-between;border-bottom:1px dashed #24455c;padding:4px 0;cursor:pointer" onclick="location.href=\'piutang.html\'"><span>💰 <b>'+(p.noWO||p.noNota||'-')+'</b> - '+(p.customer||p.nama||'-')+'</span><b style="color:#2ecc71">'+rp(p.sisa||p.total||0)+'</b></div>').join('')+'<div style="text-align:right;margin-top:4px"><a href="piutang.html" style="color:#ff9d00;font-size:11px">Lihat Semua Piutang →</a></div>';
+}
+function exportBackup(){
+let data={transaksi:localStorage.getItem('transaksiPanJepun'),master:localStorage.getItem('masterBarangPanJepun'),booking:localStorage.getItem('bookingPanJepun'),kategori:localStorage.getItem('kategoriPanJepun'),pembelian:localStorage.getItem('pembelianPanJepun'),hutang:localStorage.getItem('hutangPanJepun'),piutang:localStorage.getItem('piutangPanJepun'),kartuStok:localStorage.getItem('kartuStokPanJepun'),supplier:localStorage.getItem('supplierPanJepun'),customer:localStorage.getItem('customerPanJepun'),waitingList:localStorage.getItem('waitingListPanJepun')};
+let blob=new Blob([JSON.stringify(data)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Backup_PanJepun_'+new Date().toISOString().slice(0,10)+'.json';a.click();alert('Backup tersimpan beb! ✅');
+}
+// === TAMBAHAN BEB - CEK BOOKING HARI INI BEB! JANGAN DIHAPUS BEB! ===
+function normalisasiTanggalBooking(t){
+  if(!t) return '';
+  let s=String(t).trim();
+  // Kalau format 01/12/2026 beb, ubah jadi 2026-12-01 beb!
+  if(s.includes('/')){
+    let p=s.split('/'); if(p.length==3){ return p[2].slice(0,4)+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0'); }
+    return s;
+  }
+  return s.slice(0,10);
+}
+function tutupBookingWarning(){
+  document.getElementById('bookingWarning').classList.remove('show');
+  // Inget hari ini udah ditutup beb, biar nggak muncul terus tiap render beb, tapi besok muncul lagi beb!
+  try{ sessionStorage.setItem('bookingWarningDitutup_'+new Date().toISOString().slice(0,10),'1'); }catch(e){}
+}
+function cekBookingHariIni(){
+  try{ if(sessionStorage.getItem('bookingWarningDitutup_'+new Date().toISOString().slice(0,10))=='1') return; }catch(e){}
+  let booking=getBooking();
+  let todayStr=new Date().toISOString().slice(0,10);
+  let hariIni=booking.filter(b=>{
+    let tgl=normalisasiTanggalBooking(b.tanggal||b.tanggalBooking||b.date||'');
+    if(tgl!=todayStr) return false;
+    let st=String(b.status||'').toLowerCase();
+    if(st=='selesai'||st=='batal'||st=='done'||st=='lunas'||st=='dibatalkan') return false;
+    return true;
+  });
+  if(hariIni.length==0) return;
+  document.getElementById('bookingWarningSub').innerText=hariIni.length+' booking hari ini beb! Tanggal '+todayStr+' beb! Jangan sampai kelewat beb!';
+  document.getElementById('bookingWarningList').innerHTML=hariIni.map(b=>{
+    let nama=b.nama||b.customer||b.namaCustomer||'-';
+    let plat=b.plat||b.nopol||b.noPol||'-';
+    let jam=b.jam||b.waktu||b.jamBooking||'-';
+    let keluhan=b.keluhan||b.service||b.layanan||b.catatan||'-';
+    let mobil=b.mobil||b.jenisMobil||'';
+    return '<div class="booking-warning-item"><div><b>📅 '+nama+'</b><small>Plat: '+plat+(mobil?' • '+mobil:'')+'<br>Keluhan: '+keluhan+'</small></div><div style="text-align:right;white-space:nowrap"><b style="color:#ff9d00;font-size:14px">'+jam+'</b><br><small>HARI INI</small></div></div>';
+  }).join('');
+  document.getElementById('bookingWarning').classList.add('show');
+}
+render();renderWL();
+cekBookingHariIni();
+</script>
+</body>
+</html>
